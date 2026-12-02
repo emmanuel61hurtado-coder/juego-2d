@@ -93,3 +93,54 @@ func _mover_camara(delta: float) -> void:
 	camara.position = camara.position.lerp(meta, suave)
 	_temblor = maxf(0.0, _temblor - delta * 18.0)
 	camara.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _temblor
+
+
+func efecto(pos: Vector2, tipo: String, fuerza: float) -> void:
+	if tipo == "polvo":
+		_particulas(pos, Color(0.78, 0.6, 0.4, 0.75), int(4 + 8 * fuerza), 18.0 + 34.0 * fuerza, -22.0, 0.45, 1.6, false)
+		return
+	_temblor = maxf(_temblor, 2.2 * fuerza)
+	var tono := Color.WHITE
+	if tipo == "golpe":
+		_particulas(pos, Color(0.85, 0.66, 0.44), int(8 * fuerza), 95.0, 260.0, 0.4, 1.4, false)
+		_particulas(pos, Color(0.62, 0.13, 0.1), int(4 * fuerza), 70.0, 320.0, 0.3, 1.0, false)
+		euforia = minf(1.0, euforia + 0.28 * fuerza)
+	else:
+		tono = Color(0.75, 0.92, 1.0) if tipo == "parada" else Color(1.0, 0.85, 0.6)
+		_particulas(pos, Color(1.0, 0.85, 0.4), int(12 * fuerza), 150.0, 300.0, 0.35, 1.0, true)
+		if tipo == "parada":
+			euforia = 1.0
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/sprites/impacto.png")
+	s.hframes = 6
+	s.position = pos
+	s.rotation = randf() * TAU
+	s.scale = Vector2.ONE * (0.42 + 0.22 * fuerza)
+	s.modulate = tono
+	s.material = _material_luz
+	_efectos.add_child(s)
+	var tw := create_tween()
+	tw.tween_property(s, "frame", 5, 0.20)
+	tw.tween_callback(s.queue_free)
+
+
+func _particulas(pos: Vector2, c: Color, n: int, vel: float, grav: float, vida: float, tam: float, brilla: bool) -> void:
+	var p := CPUParticles2D.new()
+	p.position = pos
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = maxi(1, n)
+	p.lifetime = vida
+	p.direction = Vector2.UP
+	p.spread = 80.0 if grav < 0.0 else 180.0
+	p.gravity = Vector2(0, grav)
+	p.initial_velocity_min = vel * 0.35
+	p.initial_velocity_max = vel
+	p.scale_amount_min = tam * 0.6
+	p.scale_amount_max = tam * 1.5
+	p.color = c
+	if brilla:
+		p.material = _material_luz
+	_efectos.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.emitting = true
