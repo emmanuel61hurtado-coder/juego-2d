@@ -7,10 +7,13 @@ var _cap: int = 0
 var _c: Node2D
 var _t: float = 0.0
 var _fin: bool = false
+var _guardado_previo: String = "{}"    # la prueba no debe alterar tus marcas
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if FileAccess.file_exists(EstadoJuego.RUTA):
+		_guardado_previo = FileAccess.get_file_as_string(EstadoJuego.RUTA)
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if args.size() > 0:
 		_dir = args[0]
@@ -86,4 +89,7 @@ func _terminar() -> void:
 	if _dir != "":
 		await get_tree().create_timer(0.5).timeout
 		await _capturar("resultado")
+	var f: FileAccess = FileAccess.open(EstadoJuego.RUTA, FileAccess.WRITE)
+	f.store_string(_guardado_previo)
+	f.close()
 	get_tree().quit()
