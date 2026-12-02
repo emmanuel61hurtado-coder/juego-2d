@@ -153,3 +153,18 @@ func _alternar_pausa() -> void:
 func _ir(ruta: String) -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(ruta)
+
+
+func mostrar_resultado(gano: bool, d: Dictionary) -> void:
+	_hay_resultado = true
+	var col: VBoxContainer = Estilo.panel(_capa())
+	col.add_child(Estilo.etiqueta("VICTORIA" if gano else "HAS CAÍDO", 28, Estilo.ORO if gano else Estilo.ROJO.lightened(0.25)))
+	col.add_child(Estilo.etiqueta("La arena ya conoce tu nombre" if gano else "La arena no perdona, pero espera", 11, Estilo.TENUE))
+	var t: String = EstadoJuego.formato(d["tiempo"])
+	if d["record"]:
+		t += "   ¡MEJOR MARCA!"
+	col.add_child(Estilo.etiqueta("Tiempo  %s\nRivales vencidos  %d\nGolpes acertados  %d\nParadas perfectas  %d" % [t, d["rivales"], d["golpes"], d["paradas"]], 12))
+	var b: Button = Estilo.boton("Pelear otra vez", _ir.bind("res://scenes/combate.tscn"))
+	col.add_child(b)
+	col.add_child(Estilo.boton("Menú principal", _ir.bind("res://scenes/menu.tscn")))
+	b.grab_focus()
