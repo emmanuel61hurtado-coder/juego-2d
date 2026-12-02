@@ -81,10 +81,10 @@ func _al_morir(quien: Luchador) -> void:
 	arena.euforia = 1.0
 	Audio.efecto("ovacion")
 	Engine.time_scale = 0.35
-	await get_tree().create_timer(0.9, true, false, true).timeout
+	await get_tree().create_timer(0.9, false, false, true).timeout
 	Engine.time_scale = 1.0
 	otro.terminar("victoria")
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.2, false).timeout
 	if not gana:
 		_cerrar(false)
 	elif ronda + 1 >= Datos.RIVALES_ARENA.size():
