@@ -55,6 +55,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var j: Luchador = _c.jugador
 	var r: Luchador = _c.rival
+	if r is Jefe and r.estado == Luchador.Estado.ATAQUE and r.ataque in ["giro", "aplastar"] and randf() < 0.08 and _cap < 45:
+		_capturar("jefe_" + r.ataque)
 	if not j.activo:
 		for a in ["mover_izquierda", "mover_derecha", "bloquear"]:
 			Input.action_release(a)
