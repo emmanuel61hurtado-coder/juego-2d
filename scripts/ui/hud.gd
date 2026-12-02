@@ -1,0 +1,106 @@
+extends CanvasLayer
+## Barras, anuncios, pausa y resultado. Escucha señales: ningún luchador lo conoce.
+
+var _jugador: Luchador
+var _rival: Luchador
+var _fantasma: Array[float] = [1.0, 1.0]    # vida que baja con retraso
+var _cansancio: float = 0.0
+var _t: float = 0.0
+var _lienzo := Control.new()
+var _velo := ColorRect.new()
+var _titulo: Label
+var _sub: Label
+var _pausa: Control
+var _hay_resultado: bool = false
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_lienzo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_lienzo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lienzo.draw.connect(_dibujar)
+	add_child(_lienzo)
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	col.offset_top = -76
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(col)
+	_titulo = Estilo.etiqueta("", 30, Estilo.ORO)
+	_sub = Estilo.etiqueta("", 14)
+	col.add_child(_titulo)
+	col.add_child(_sub)
+	_velo.color = Color(0.03, 0.02, 0.02, 0.0)
+	_velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_velo)
+
+
+func poner_jugador(l: Luchador) -> void:
+	_jugador = l
+
+
+func poner_rival(l: Luchador) -> void:
+	_rival = l
+	_fantasma[1] = 1.0
+
+
+func avisar_cansancio() -> void:
+	_cansancio = 0.4
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_cansancio = maxf(0.0, _cansancio - delta)
+	for i in 2:
+		var l: Luchador = _jugador if i == 0 else _rival
+		if is_instance_valid(l):
+			var r: float = l.vida / float(l.datos["vida"])
+			_fantasma[i] = maxf(r, move_toward(_fantasma[i], r, delta * 0.35))
+	_lienzo.queue_redraw()
+	if Input.is_action_just_pressed("pausar") and not _hay_resultado:
+		_alternar_pausa()
+
+
+func _dibujar() -> void:
+	if is_instance_valid(_jugador):
+		_barras(_jugador, 0, 14.0, 1)
+	if is_instance_valid(_rival):
+		_barras(_rival, 1, 626.0, -1)
+
+
+## lado 1 crece hacia la derecha; -1 hacia la izquierda.
+func _barras(l: Luchador, i: int, x: float, lado: int) -> void:
+	var f: Font = Estilo.fuente()
+	var txt: String = l.datos["nombre"]
+	var w: float = f.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var px: float = x if lado > 0 else x - w
+	_lienzo.draw_string_outline(f, Vector2(px, 17), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color(0.05, 0.02, 0.03))
+	_lienzo.draw_string(f, Vector2(px, 17), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Estilo.CLARO)
+	var r: float = l.vida / float(l.datos["vida"])
+	var pulso: float = 0.25 * (0.5 + 0.5 * sin(_t * 9.0)) if r < 0.3 else 0.0
+	_marco(x, 21, 236, 11, lado)
+	_relleno(x, 23, 232, 7, lado, _fantasma[i], Color("e8c890"))
+	_relleno(x, 23, 232, 7, lado, r, Color("a02420").lightened(pulso))
+	_relleno(x, 23, 232, 2, lado, r, Color("d8543c").lightened(pulso))
+	_marco(x, 34, 168, 7, lado)
+	var cansado: bool = i == 0 and _cansancio > 0.0 and int(_t * 16.0) % 2 == 0
+	_relleno(x, 36, 164, 3, lado, l.resistencia / float(l.datos["resistencia"]), Color("e8604a") if cansado else Color("8aa054"))
+	if i == 0:
+		var lleno: bool = l.furia >= 100.0
+		_marco(x, 43, 112, 6, lado)
+		_relleno(x, 45, 108, 2, lado, l.furia / 100.0, Estilo.ORO.lightened(0.4 * absf(sin(_t * 6.0))) if lleno else Color("a8742a"))
+		if lleno:
+			_lienzo.draw_string(f, Vector2(x + 118, 50), "FURIA [I]", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Estilo.ORO)
+
+
+func _marco(x: float, y: float, w: float, h: float, lado: int) -> void:
+	var r := Rect2(x if lado > 0 else x - w, y, w, h)
+	_lienzo.draw_rect(r, Color(0.05, 0.03, 0.04, 0.92))
+	_lienzo.draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2.ONE), Estilo.BRONCE, false, 1.0)
+	_lienzo.draw_rect(Rect2(r.position, Vector2(2, h)), Estilo.ORO)
+	_lienzo.draw_rect(Rect2(r.end - Vector2(2, h), Vector2(2, h)), Estilo.ORO)
+
+
+func _relleno(x: float, y: float, w: float, h: float, lado: int, parte: float, c: Color) -> void:
+	var a: float = w * clampf(parte, 0.0, 1.0)
+	_lienzo.draw_rect(Rect2(x + 2 if lado > 0 else x - 2 - a, y, a, h), c)
