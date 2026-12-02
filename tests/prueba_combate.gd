@@ -71,7 +71,7 @@ func _probar() -> void:
 	await _pasos(40)
 	_asegurar(_b.vida == _b.datos["vida"], "fuera de alcance no hay daño")
 
-	await _pareja("heroe", "provocator", 40.0)
+	await _pareja("heroe", "provocator", 48.0)
 	var pos: Vector2 = _b.global_position
 	_a.pedir("rapido")
 	await _pasos(60)
@@ -79,7 +79,7 @@ func _probar() -> void:
 	_asegurar(is_equal_approx(baja, 7.0), "un tajo golpea una sola vez (%.1f)" % baja)
 	_asegurar(_b.global_position.x > pos.x, "el impacto empuja al rival")
 
-	await _pareja("heroe", "provocator", -40.0)
+	await _pareja("heroe", "provocator", -48.0)
 	_a.mirando = 1
 	_a.ataque = "rapido1"
 	_a._cambiar(Luchador.Estado.ATAQUE)
@@ -87,7 +87,7 @@ func _probar() -> void:
 	await _pasos(30)
 	_asegurar(_b.vida == _b.datos["vida"], "no se golpea a quien está a la espalda")
 
-	await _pareja("heroe", "provocator", 40.0)
+	await _pareja("heroe", "provocator", 48.0)
 	for i in 3:
 		_a.pedir("rapido")
 		await _pasos(17)
@@ -95,14 +95,14 @@ func _probar() -> void:
 	await _pasos(50)
 	_asegurar(_b.vida <= _b.datos["vida"] - 27.0 + 0.1, "el combo de tres encadena (quedan %.1f)" % _b.vida)
 
-	await _pareja("heroe", "provocator", 40.0)
+	await _pareja("heroe", "provocator", 48.0)
 	(_b as Titere).guardia = true
 	await _pasos(20)
 	_a.pedir("rapido")
 	await _pasos(40)
 	_asegurar(_b.vida > _b.datos["vida"] - 1.5 and _b.resistencia < _b.datos["resistencia"], "bloquear cambia vida por resistencia")
 
-	await _pareja("heroe", "provocator", 40.0)
+	await _pareja("heroe", "provocator", 48.0)
 	_a.pedir("rapido")
 	while _a._fotograma < 2:
 		await _pasos(1)
@@ -110,7 +110,7 @@ func _probar() -> void:
 	await _pasos(14)
 	_asegurar(_a.estado == Luchador.Estado.ATURDIDO and _b.paradas == 1, "la parada a tiempo aturde al atacante")
 
-	await _pareja("heroe", "provocator", 40.0)
+	await _pareja("heroe", "provocator", 48.0)
 	(_b as Titere).guardia = true
 	_b.resistencia = 10.0
 	await _pasos(20)
@@ -118,24 +118,24 @@ func _probar() -> void:
 	await _pasos(45)
 	_asegurar(_b.estado == Luchador.Estado.ATURDIDO, "el ataque fuerte rompe una guardia agotada")
 
-	await _pareja("heroe", "provocator", 40.0)
+	await _pareja("heroe", "provocator", 48.0)
 	_b._esquivar()
 	_b.recibir(_a, Datos.ATAQUES["fuerte"], _b.global_position)
 	_asegurar(_b.vida == _b.datos["vida"], "la esquiva tiene un instante invulnerable")
 
-	await _pareja("heroe", "provocator", 40.0)
+	await _pareja("heroe", "provocator", 48.0)
 	_a.resistencia = 2.0
 	_a.pedir("fuerte")
 	await _pasos(2)
 	_asegurar(_a.estado == Luchador.Estado.LIBRE, "sin resistencia no se ataca")
 
-	await _pareja("heroe", "murmillo", 40.0)
+	await _pareja("heroe", "murmillo", 48.0)
 	_a.furia = 100.0
 	_a.pedir("especial")
 	await _pasos(100)
 	_asegurar(_a.golpes_dados == 3 and _a.furia < 100.0, "la furia conecta tres golpes (%d)" % _a.golpes_dados)
 
-	await _pareja("heroe", "provocator", 40.0)
+	await _pareja("heroe", "provocator", 48.0)
 	_b.vida = 3.0
 	var avisos: Array = []
 	_b.murio.connect(func(q: Luchador) -> void: avisos.append(q))
@@ -143,14 +143,14 @@ func _probar() -> void:
 	await _pasos(70)
 	_asegurar(avisos.size() == 1 and _b.estado == Luchador.Estado.MUERTO, "la caída se avisa una vez")
 
-	await _pareja("heroe", "provocator", 40.0)
+	await _pareja("heroe", "provocator", 48.0)
 	_a.pedir("saltar")
 	await _pasos(10)
 	_asegurar(_a.global_position.y < 290.0, "el salto despega")
 	await _pasos(60)
 	_asegurar(_a.is_on_floor(), "y vuelve al suelo")
 
-	await _pareja("heroe", "murmillo", 40.0)
+	await _pareja("heroe", "murmillo", 48.0)
 	var minima: float = 99.0
 	for i in 150:
 		if i % 25 == 0:
@@ -158,7 +158,7 @@ func _probar() -> void:
 			_b.pedir("fuerte")
 		await _pasos(1)
 		minima = minf(minima, absf(_a.global_position.x - _b.global_position.x))
-	_asegurar(minima >= 33.0, "los cuerpos no se montan al pelear (mínimo %.1f px)" % minima)
+	_asegurar(minima >= 43.0, "los cuerpos no se montan al pelear (mínimo %.1f px)" % minima)
 
 	for id in Datos.RIVALES_ARENA:
 		var alcance: float = Datos.LUCHADORES[id]["ia"]["alcance"]
