@@ -95,6 +95,10 @@ func _golpear_onda() -> void:
 	sonido.emit("golpe_fuerte")
 	if rival == null or not rival.is_on_floor():
 		return
+	# Si las espadas ya lo alcanzan, la onda no suma un segundo golpe.
+	_fotograma = FOTOGRAMA_CAIDA
+	if _punto_de_contacto("arma") != Vector2.INF or _punto_de_contacto("arma2") != Vector2.INF:
+		return
 	if absf(rival.global_position.x - global_position.x) <= RADIO_ONDA:
 		rival.recibir(self, Datos.ATAQUES["onda"], rival.global_position + Vector2(0, -12))
 
