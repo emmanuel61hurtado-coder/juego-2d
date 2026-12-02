@@ -371,16 +371,16 @@ func recibir(quien: Luchador, d: Dictionary, punto: Vector2) -> void:
 		return
 	_seguidos += 1
 	_t_seguidos = 1.0
-	velocity.x = hacia * d["empuje"]
 	# Un combatiente firme no pierde su golpe fuerte por un ataque ligero.
-	var aguanta: bool = datos["firme"] and estado == Estado.ATAQUE and ataque == "fuerte" and not pesado
+	var aguanta: bool = datos["firme"] and estado == Estado.ATAQUE and ((ataque == "fuerte" and not pesado) or Datos.ATAQUES[ataque].get("patron", false))
 	if not aguanta:
+		velocity.x = hacia * d["empuje"]
 		ataque = ""
 		mirando = -hacia
 		_dur_estado = d["aturde"]
 		_cambiar(Estado.GOLPEADO)
 		_poner_anim("golpeado", true)
-	if _seguidos >= 5:       # nadie queda atrapado en un encadenado sin fin
+	if _seguidos >= 5 and not aguanta:       # nadie queda atrapado en un encadenado sin fin
 		_invulnerable = 0.7
 		_seguidos = 0
 		velocity.x = hacia * 260.0
