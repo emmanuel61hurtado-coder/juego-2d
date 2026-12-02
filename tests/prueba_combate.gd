@@ -160,6 +160,7 @@ func _probar() -> void:
 		minima = minf(minima, absf(_a.global_position.x - _b.global_position.x))
 	_asegurar(minima >= 43.0, "los cuerpos no se montan al pelear (mínimo %.1f px)" % minima)
 
+	await _probar_jefe()
 	for id in Datos.RIVALES_ARENA:
 		var alcance: float = Datos.LUCHADORES[id]["ia"]["alcance"]
 		for orden in ["rapido", "fuerte"]:
@@ -168,6 +169,67 @@ func _probar() -> void:
 			await _pasos(60)
 			_asegurar(_b.vida < _b.datos["vida"], "%s llega con su ataque %s a %d px" % [id, orden, int(alcance)])
 	_probar_guardado()
+
+
+func _duelo_jefe(dist: float) -> void:
+	await _pareja("heroe", "provocator", dist)
+	_b.free()
+	var j: Jefe = (load("res://scenes/jefe.tscn") as PackedScene).instantiate()
+	j.preparar("dimachaerus")
+	j.position = Vector2(400.0 + dist, 308.0)
+	add_child(j)
+	_b = j
+	_a.rival = j
+	j.rival = _a
+	j.mirando = -1
+	await _pasos(4)
+
+
+func _usar(nombre: String) -> void:
+	var j: Jefe = _b as Jefe
+	j._salto = false
+	j._onda = false
+	j._atacar(nombre)
+
+
+func _probar_jefe() -> void:
+	await _duelo_jefe(60.0)
+	(_a as Titere).guardia = true
+	await _pasos(20)
+	_usar("giro")
+	await _pasos(90)
+	_asegurar(_a.vida < _a.datos["vida"] - 10.0, "el giro del jefe no se puede bloquear")
+
+	await _duelo_jefe(60.0)
+	_usar("giro")
+	await _pasos(110)
+	_asegurar(_b.estado == Luchador.Estado.ATURDIDO, "tras el giro el jefe queda agotado")
+
+	await _duelo_jefe(150.0)
+	_usar("aplastar")
+	await _pasos(110)
+	_asegurar(_a.vida < _a.datos["vida"], "el salto del jefe alcanza a quien se queda quieto")
+	_asegurar(_a.vida >= _a.datos["vida"] - 20.1, "el salto hace un solo daño, espada u onda (quedan %.0f)" % _a.vida)
+
+	await _duelo_jefe(150.0)
+	_usar("aplastar")
+	for i in 60:
+		if not (_b as Jefe)._salto:
+			await _pasos(1)
+	_a.global_position.x -= 150.0
+	await _pasos(80)
+	_asegurar(_a.vida == _a.datos["vida"], "apartarse evita el salto y la onda")
+
+	await _duelo_jefe(60.0)
+	_usar("aplastar")
+	_b.recibir(_a, Datos.ATAQUES["rapido1"], _b.global_position)
+	_asegurar(_b.estado == Luchador.Estado.ATAQUE, "un golpe ligero no corta un patrón del jefe")
+
+	await _duelo_jefe(200.0)
+	_b.vida = _b.datos["vida"] * 0.4
+	_b.activo = true
+	await _pasos(20)
+	_asegurar((_b as Jefe).fase == 2 and _b._anim == "rugido", "a media vida ruge y cambia de fase")
 
 
 func _probar_guardado() -> void:
