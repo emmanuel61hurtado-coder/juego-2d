@@ -99,6 +99,13 @@ func efecto(pos: Vector2, tipo: String, fuerza: float) -> void:
 	if tipo == "polvo":
 		_particulas(pos, Color(0.78, 0.6, 0.4, 0.75), int(4 + 8 * fuerza), 18.0 + 34.0 * fuerza, -22.0, 0.45, 1.6, false)
 		return
+	if tipo == "onda":
+		_temblor = maxf(_temblor, 5.0 * fuerza)
+		euforia = 1.0
+		# El polvo cubre justo el tramo que golpea la onda.
+		for i in range(-5, 6):
+			_particulas(pos + Vector2(i * 15.0 * fuerza, 0), Color(0.82, 0.64, 0.42, 0.9), 5, 70.0, -30.0, 0.5, 2.0, false)
+		return
 	_temblor = maxf(_temblor, 2.2 * fuerza)
 	var tono := Color.WHITE
 	if tipo == "golpe":
