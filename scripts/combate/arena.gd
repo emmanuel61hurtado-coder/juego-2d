@@ -1,0 +1,95 @@
+extends Node2D
+## Escenario: profundidad, público, antorchas, cámara y efectos de impacto.
+
+const ANTORCHAS: Array[int] = [108, 232, 400, 560, 728, 852]
+const FACTORES: Dictionary = {"Cielo": 0.15, "Arcos": 0.35, "Gradas": 0.65, "Frente": 1.35}
+
+var seguir: Array[Node2D] = []
+var euforia: float = 0.0      # 0 a 1: acelera al público tras un buen golpe
+
+var _base: Dictionary = {}
+var _t: float = 0.0
+var _temblor: float = 0.0
+var _llamas: Array[Sprite2D] = []
+var _luces: Array[PointLight2D] = []
+var _material_luz := CanvasItemMaterial.new()
+
+@onready var camara: Camera2D = $Camara
+@onready var _gradas: Sprite2D = $Gradas
+@onready var _efectos: Node2D = $Efectos
+
+
+func _ready() -> void:
+	_material_luz.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	for n in FACTORES:
+		_base[n] = (get_node(n) as Node2D).position.x
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 1, 1, 1))
+	grad.set_color(1, Color(0, 0, 0, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 256
+	tex.height = 256
+	var llama: Texture2D = load("res://assets/sprites/llama.png")
+	for x in ANTORCHAS:
+		var s := Sprite2D.new()
+		s.texture = llama
+		s.hframes = 6
+		s.position = Vector2(x, 191)
+		s.material = _material_luz
+		$Antorchas.add_child(s)
+		_llamas.append(s)
+		var l := PointLight2D.new()
+		l.texture = tex
+		l.color = Color(1.0, 0.62, 0.28)
+		l.texture_scale = 1.15
+		l.position = Vector2(x, 206)
+		$Antorchas.add_child(l)
+		_luces.append(l)
+		$Antorchas.add_child(_brasas(Vector2(x, 186)))
+
+
+func _brasas(pos: Vector2) -> CPUParticles2D:
+	var p := CPUParticles2D.new()
+	p.position = pos
+	p.amount = 5
+	p.lifetime = 1.4
+	p.direction = Vector2.UP
+	p.spread = 25.0
+	p.gravity = Vector2(6, -18)
+	p.initial_velocity_min = 8.0
+	p.initial_velocity_max = 18.0
+	p.color = Color(1.0, 0.6, 0.2, 0.9)
+	p.material = _material_luz
+	return p
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	euforia = maxf(0.0, euforia - delta * 0.4)
+	_gradas.frame = int(_t * lerpf(2.5, 11.0, euforia)) % 4
+	for i in _llamas.size():
+		_llamas[i].frame = int(_t * 11.0 + i * 2.3) % 6
+		_luces[i].energy = 0.85 + 0.10 * sin(_t * 9.0 + i * 1.7) + 0.06 * sin(_t * 23.0 + i)
+	_mover_camara(delta)
+	for n in FACTORES:
+		(get_node(n) as Node2D).position.x = _base[n] + (camara.position.x - 480.0) * (1.0 - FACTORES[n])
+
+
+func _mover_camara(delta: float) -> void:
+	if seguir.is_empty():
+		return
+	var a: float = seguir[0].global_position.x
+	var b: float = seguir[seguir.size() - 1].global_position.x
+	var z: float = clampf(640.0 / (absf(a - b) + 250.0), 1.1, 1.6)
+	var suave: float = 1.0 - exp(-5.0 * delta)
+	camara.zoom = camara.zoom.lerp(Vector2(z, z), suave)
+	var medio: float = 320.0 / camara.zoom.x
+	var alto: float = 180.0 / camara.zoom.x
+	var meta := Vector2(clampf((a + b) * 0.5, medio + 8.0, 952.0 - medio), minf(246.0, 352.0 - alto))
+	camara.position = camara.position.lerp(meta, suave)
+	_temblor = maxf(0.0, _temblor - delta * 18.0)
+	camara.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _temblor
