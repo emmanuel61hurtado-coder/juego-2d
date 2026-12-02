@@ -656,13 +656,16 @@ def main():
         for nivel in range(3):
             hoja = Image.new("RGBA", (W * ncol, H * len(an)), (0, 0, 0, 0))
             for fila, (nom, (poses, fps, bucle, act)) in enumerate(an.items()):
-                segs = []
+                segs, segs2 = [], []
                 for i, po in enumerate(poses):
                     est = hacer_estela(poses[i - 1], po, c) if act and act[0] <= i <= act[1] and i > 0 else None
                     im, J = render(po, c, nivel, est)
                     hoja.paste(im, (i * W, fila * H))
                     segs.append([round(v, 1) for v in (J["a0"][0] - OX, J["a0"][1] - SUELO, J["a1"][0] - OX, J["a1"][1] - SUELO)])
+                    segs2.append([round(v, 1) for v in (J["b0"][0] - OX, J["b0"][1] - SUELO, J["b1"][0] - OX, J["b1"][1] - SUELO)])
                 info[nom] = {"fila": fila, "n": len(poses), "fps": fps, "bucle": bool(bucle), "arma": segs if act else []}
+                if act and c.get("doble"):
+                    info[nom]["arma2"] = segs2
                 if act:
                     info[nom]["activo"] = list(act)
             hoja.save(os.path.join(SAL, "%s_%d.png" % (c["id"], nivel)))
