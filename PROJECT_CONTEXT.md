@@ -1,0 +1,41 @@
+# Gladiadores: El Último Campeón — contexto y avance
+
+**Motor:** Godot 4.7.2, GDScript tipado, GL Compatibility, 640x360 (`canvas_items`). Sin dependencias externas.
+
+## Diseño en una página
+- **Bucle:** leer al rival → atacar, bloquear o esquivar → gestionar resistencia → soltar la furia → siguiente rival.
+- **Victoria:** vencer a los 3 rivales de la arena. **Derrota:** vida en 0. Se recupera 45 % de vida entre combates.
+- **Fuera de alcance por ahora:** multijugador, 3D, mundo abierto.
+- **Clases:** Thraex (héroe: sica y parmula), Provocator (gladius, peto), Retiarius (tridente, red, galerus, sin casco), Murmillo (scutum, casco con cresta, manica).
+
+## Dónde está cada cosa
+- `scripts/combate/datos.gd`: todos los números (ataques, luchadores, IA).
+- `scripts/combate/luchador.gd`: estados, animación e impactos. `jugador.gd` y `rival.gd` solo deciden.
+- `scripts/combate/combate.gd`: rondas. `arena.gd`: escenario, cámara, efectos.
+- `scripts/ui/`: estilo, HUD y menú. `scripts/autoload/`: guardado y audio.
+- `tools/generar_*.py`: arte y audio propios (Python + Pillow). No editar los PNG ni WAV a mano: se regeneran.
+- `assets/sprites/anims.json`: filas, fps, fotogramas activos y posición real del arma. El impacto usa ese dato.
+
+## Reglas
+Nada de sintaxis de Godot 3; `snake_case`; textos en español; señales, no rutas rígidas. Un sistema por turno. Probar antes de guardar.
+
+## Pruebas
+- `godot --headless --fixed-fps 60 --path . res://tests/prueba_combate.tscn`
+- `godot --headless --fixed-fps 60 --path . res://tests/prueba_partida.tscn` (bot; escribe en el guardado)
+
+## Avance
+- [x] Fases 1 y 2: inspección y estructura
+- [x] Fase 3: protagonista y animaciones
+- [x] Fase 4: combate
+- [x] Fase 5: tres rivales con IA (básico, ágil, defensivo)
+- [ ] Fase 6: arena hecha; **falta el primer jefe**
+- [ ] Fase 7: experiencia, monedas, inventario, tienda
+- [ ] Fase 8: campeonatos 2 a 5
+- [ ] Fase 9: pantallas restantes, configuración, pulido
+- [ ] Fase 10: pruebas finales y exportación
+
+## Pendientes conocidos
+- El retiarius aún no lanza la red.
+- La tipografía usa fuentes del sistema; antes de exportar hay que incluir una con licencia libre.
+- Al cerrar, Godot avisa de recursos en uso en las pruebas (salida brusca con audio sonando).
+- Incluir el aviso MIT de Godot en los créditos.
