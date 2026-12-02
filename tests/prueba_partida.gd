@@ -26,7 +26,7 @@ func _ready() -> void:
 
 
 func _al_impacto(_p: Vector2, tipo: String, _f: float) -> void:
-	if tipo != "polvo" and _cap < 14 and randf() < 0.3:
+	if tipo != "polvo" and _cap < 30 and randf() < 0.3:
 		_capturar("golpe")
 
 
