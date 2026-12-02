@@ -11,7 +11,7 @@
 
 ## Dónde está cada cosa
 - `scripts/combate/datos.gd`: todos los números (ataques, luchadores, IA).
-- `scripts/combate/luchador.gd`: estados, animación e impactos. `jugador.gd` y `rival.gd` solo deciden.
+- `scripts/combate/luchador.gd`: estados, animación e impactos. `jugador.gd` y `rival.gd` solo deciden; `jefe.gd` agrega los patrones.
 - `scripts/combate/combate.gd`: rondas. `arena.gd`: escenario, cámara, efectos.
 - `scripts/ui/`: estilo, HUD y menú. `scripts/autoload/`: guardado y audio.
 - `tools/generar_*.py`: arte y audio propios (Python + Pillow). No editar los PNG ni WAV a mano: se regeneran.
