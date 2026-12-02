@@ -303,8 +303,8 @@ func rect_cuerpo() -> Rect2:
 
 
 ## Posición real del arma en el fotograma dado, en coordenadas de mundo.
-func segmento_arma(f: int) -> PackedVector2Array:
-	var s: Array = _info[ataque]["arma"][f]
+func segmento_arma(f: int, cual: String = "arma") -> PackedVector2Array:
+	var s: Array = _info[ataque][cual][f]
 	return PackedVector2Array([
 		global_position + Vector2(s[0] * mirando, s[1]),
 		global_position + Vector2(s[2] * mirando, s[3])])
@@ -319,19 +319,32 @@ func _buscar_impacto() -> void:
 	for i in v.size():
 		if i <= _ventana_golpeada or _fotograma < int(v[i][0]) or _fotograma > int(v[i][1]):
 			continue
-		var a: PackedVector2Array = segmento_arma(maxi(0, _fotograma - 1))
-		var b: PackedVector2Array = segmento_arma(_fotograma)
-		var cuerpo: Rect2 = rival.rect_cuerpo().grow(1.5)
-		for k in 6:
-			var t: float = k / 5.0
-			var p0: Vector2 = a[0].lerp(b[0], t)
-			var p1: Vector2 = a[1].lerp(b[1], t)
-			for q in 10:
-				var punto: Vector2 = p0.lerp(p1, 0.1 + 0.1 * q)
-				if cuerpo.has_point(punto) and signf(rival.global_position.x - global_position.x) == mirando:
-					_ventana_golpeada = i
-					rival.recibir(self, Datos.ATAQUES[ataque], punto)
-					return
+		for cual in ["arma", "arma2"]:
+			if not _info[ataque].has(cual):
+				continue
+			var punto: Vector2 = _punto_de_contacto(cual)
+			if punto != Vector2.INF:
+				_ventana_golpeada = i
+				rival.recibir(self, Datos.ATAQUES[ataque], punto)
+				return
+
+
+func _punto_de_contacto(cual: String) -> Vector2:
+	var detras: bool = signf(rival.global_position.x - global_position.x) != mirando
+	if detras and not Datos.ATAQUES[ataque].get("alrededor", false):
+		return Vector2.INF
+	var a: PackedVector2Array = segmento_arma(maxi(0, _fotograma - 1), cual)
+	var b: PackedVector2Array = segmento_arma(_fotograma, cual)
+	var cuerpo: Rect2 = rival.rect_cuerpo().grow(1.5)
+	for k in 6:
+		var t: float = k / 5.0
+		var p0: Vector2 = a[0].lerp(b[0], t)
+		var p1: Vector2 = a[1].lerp(b[1], t)
+		for q in 10:
+			var punto: Vector2 = p0.lerp(p1, 0.1 + 0.1 * q)
+			if cuerpo.has_point(punto):
+				return punto
+	return Vector2.INF
 
 
 func recibir(quien: Luchador, d: Dictionary, punto: Vector2) -> void:
