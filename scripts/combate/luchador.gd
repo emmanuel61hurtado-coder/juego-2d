@@ -144,3 +144,35 @@ func _physics_process(delta: float) -> void:
 
 func _frenar(delta: float, cuanto: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, cuanto * delta)
+
+
+func _estado_libre(delta: float) -> void:
+	_encarar()
+	if quiere_bloquear and is_on_floor() and resistencia > 0.0:
+		_cambiar(Estado.BLOQUEO)
+		_poner_anim("bloqueo")
+		return
+	if _intentar_accion():
+		return
+	var meta: float = mov * datos["velocidad"]
+	if is_on_floor() and signf(mov) == -mirando:
+		meta *= 0.72
+	velocity.x = move_toward(velocity.x, meta, (1500.0 if is_on_floor() else 700.0) * delta)
+	if _coyote > 0.0 and _tomar("saltar"):
+		velocity.y = SALTO
+		_coyote = 0.0
+		sonido.emit("salto")
+		impacto.emit(global_position, "polvo", 0.4)
+	if not is_on_floor():
+		_poner_anim("salto" if velocity.y < 40.0 else "caida")
+	elif absf(velocity.x) > 14.0:
+		_poner_anim("correr" if signf(velocity.x) == mirando else "andar_atras")
+	else:
+		_poner_anim("reposo")
+
+
+func _encarar() -> void:
+	if rival != null and is_on_floor():
+		var d: float = rival.global_position.x - global_position.x
+		if absf(d) > 4.0:
+			mirando = 1 if d > 0.0 else -1
