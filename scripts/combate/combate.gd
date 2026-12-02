@@ -66,7 +66,7 @@ func _nueva_ronda() -> void:
 	arena.seguir = [jugador, rival] as Array[Node2D]
 	hud.poner_rival(rival)
 	Audio.efecto("inicio")
-	await hud.anunciar("COMBATE %d DE %d" % [ronda + 1, Datos.RIVALES_ARENA.size()],
+	await hud.anunciar("JEFE DE LA ARENA" if es_jefe else "COMBATE %d DE %d" % [ronda + 1, Datos.RIVALES_ARENA.size()],
 		"%s  ·  %s" % [rival.datos["nombre"], rival.datos["clase"]], 1.7)
 	await hud.anunciar("¡PUGNATE!", "", 0.6)
 	jugador.activo = true
