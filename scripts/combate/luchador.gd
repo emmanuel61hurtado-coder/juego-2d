@@ -264,3 +264,24 @@ func _estado_esquiva() -> void:
 	if _anim_terminada():
 		velocity.x *= 0.4
 		_a_libre()
+
+
+func _estado_bloqueo(delta: float) -> void:
+	_encarar()
+	_frenar(delta, 900.0)
+	if _anim == "bloqueo_golpe" and _anim_terminada():
+		_poner_anim("bloqueo")
+	if is_on_floor() and _tomar("esquivar") and _gastar(18.0):
+		_esquivar()
+	elif not quiere_bloquear and _t_estado > 0.10:
+		_a_libre()
+
+
+func _a_libre() -> void:
+	ataque = ""
+	_cambiar(Estado.LIBRE)
+
+
+func _cambiar(e: Estado) -> void:
+	estado = e
+	_t_estado = 0.0
