@@ -15,6 +15,7 @@ const ORIGEN := Vector2(64, 96)
 const GRAVEDAD: float = 980.0
 const SALTO: float = -345.0
 const MARGEN_PARADA: float = 0.15
+const DISTANCIA_MINIMA: float = 36.0   # entre cuerpos: evita que se monten
 const MEMORIA_ENTRADA: float = 0.16
 
 var id: String = "heroe"
@@ -229,7 +230,7 @@ func _estado_ataque(delta: float) -> void:
 	var ini: int = int(v[0][0])
 	var fin: int = int(v[v.size() - 1][1])
 	if is_on_floor():
-		var avanza: bool = _fotograma >= ini - 1 and _fotograma <= fin
+		var avanza: bool = _fotograma >= ini - 1 and _fotograma <= fin and not _pegado()
 		velocity.x = move_toward(velocity.x, mirando * d["avance"] if avanza else 0.0, 1400.0 * delta)
 	# Tras la ventana activa se puede encadenar o salir esquivando.
 	if _fotograma > fin:
@@ -485,6 +486,10 @@ func _separar() -> void:
 	if estado == Estado.MUERTO or rival.estado == Estado.MUERTO:
 		return
 	var d: Vector2 = global_position - rival.global_position
-	if absf(d.x) < 22.0 and absf(d.y) < 40.0:
+	if absf(d.x) < DISTANCIA_MINIMA and absf(d.y) < 40.0:
 		var lado: float = signf(d.x) if d.x != 0.0 else float(-mirando)
-		global_position.x = clampf(global_position.x + lado * (22.0 - absf(d.x)) * 0.35, 60.0, 900.0)
+		global_position.x = clampf(global_position.x + lado * (DISTANCIA_MINIMA - absf(d.x)) * 0.5, 60.0, 900.0)
+
+
+func _pegado() -> bool:
+	return rival != null and absf(rival.global_position.x - global_position.x) <= DISTANCIA_MINIMA + 2.0
