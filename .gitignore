@@ -1,0 +1,10 @@
+.godot/
+*.translation
+export_presets.cfg
+builds/
+*.exe
+*.pck
+*.zip
+*.log
+__pycache__/
+Thumbs.db
