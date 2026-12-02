@@ -3,6 +3,7 @@ extends Node2D
 
 const JUGADOR: PackedScene = preload("res://scenes/jugador.tscn")
 const RIVAL: PackedScene = preload("res://scenes/rival.tscn")
+const JEFE: PackedScene = preload("res://scenes/jefe.tscn")
 const DESCANSO: float = 0.45      # parte de la vida que recupera entre combates
 
 var jugador: Jugador
@@ -49,7 +50,9 @@ func _sonar(nombre: String) -> void:
 func _nueva_ronda() -> void:
 	if rival != null:
 		rival.queue_free()
-	rival = _crear(RIVAL, Datos.RIVALES_ARENA[ronda], 580.0) as Rival
+	var id: String = Datos.RIVALES_ARENA[ronda]
+	var es_jefe: bool = Datos.LUCHADORES[id].get("jefe", false)
+	rival = _crear(JEFE if es_jefe else RIVAL, id, 580.0) as Rival
 	jugador.rival = rival
 	rival.rival = jugador
 	if ronda > 0:
