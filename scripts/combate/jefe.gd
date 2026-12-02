@@ -16,11 +16,11 @@ var _onda: bool = false
 
 
 func _decidir(delta: float) -> void:
+	_t_patron -= delta
 	if estado == Estado.LIBRE and is_on_floor():
 		if fase == 1 and vida <= datos["vida"] * 0.5:
 			_rugir()
 			return
-		_t_patron -= delta
 		if _t_patron <= 0.0 and rival != null and rival.estado != Estado.MUERTO:
 			_usar_patron()
 			return
