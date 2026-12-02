@@ -94,7 +94,7 @@ func _tomar(accion: String) -> bool:
 
 func _physics_process(delta: float) -> void:
 	_destello = maxf(0.0, _destello - delta)
-	_sprite.self_modulate = Color(2.6, 2.4, 2.2) if _destello > 0.0 else Color.WHITE
+	_sprite.self_modulate = Color(2.6, 2.4, 2.2) if _destello > 0.0 else _color_base()
 	if _congelado > 0.0:
 		_congelado -= delta
 		if activo:
@@ -141,6 +141,11 @@ func _physics_process(delta: float) -> void:
 		impacto.emit(global_position, "polvo", 0.6)
 	_en_suelo_antes = is_on_floor()
 	_actualizar_vista()
+
+
+## Tinte normal del cuerpo; un jefe lo usa para avisar.
+func _color_base() -> Color:
+	return Color.WHITE
 
 
 func _frenar(delta: float, cuanto: float) -> void:
