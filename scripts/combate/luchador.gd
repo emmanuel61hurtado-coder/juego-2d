@@ -326,3 +326,109 @@ func _buscar_impacto() -> void:
 					_ventana_golpeada = i
 					rival.recibir(self, Datos.ATAQUES[ataque], punto)
 					return
+
+
+func recibir(quien: Luchador, d: Dictionary, punto: Vector2) -> void:
+	if estado == Estado.MUERTO or estado == Estado.FIN or _invulnerable > 0.0:
+		return
+	var dano: float = d["dano"] * quien.datos["fuerza"]
+	var hacia: int = 1 if global_position.x > quien.global_position.x else -1
+	if estado == Estado.BLOQUEO and mirando == -hacia:
+		_recibir_bloqueando(quien, d, dano, punto, hacia)
+		return
+	vida = maxf(0.0, vida - dano)
+	quien.golpes_dados += 1
+	quien._sumar_furia(dano * 1.1)
+	_sumar_furia(dano * 0.6)
+	_destello = 0.07
+	var pesado: bool = dano >= 14.0
+	var pausa: float = 0.13 if pesado else 0.07
+	_congelado = pausa
+	quien._congelado = pausa
+	impacto.emit(punto, "golpe", 1.6 if pesado else 1.0)
+	sonido.emit("golpe_fuerte" if pesado else "golpe")
+	if vida <= 0.0:
+		_morir(hacia)
+		return
+	_seguidos += 1
+	_t_seguidos = 1.0
+	velocity.x = hacia * d["empuje"]
+	# Un combatiente firme no pierde su golpe fuerte por un ataque ligero.
+	var aguanta: bool = datos["firme"] and estado == Estado.ATAQUE and ataque == "fuerte" and not pesado
+	if not aguanta:
+		ataque = ""
+		mirando = -hacia
+		_dur_estado = d["aturde"]
+		_cambiar(Estado.GOLPEADO)
+		_poner_anim("golpeado", true)
+	if _seguidos >= 5:       # nadie queda atrapado en un encadenado sin fin
+		_invulnerable = 0.7
+		_seguidos = 0
+		velocity.x = hacia * 260.0
+	cambio.emit()
+
+
+func _recibir_bloqueando(quien: Luchador, d: Dictionary, dano: float, punto: Vector2, hacia: int) -> void:
+	if _t_estado <= MARGEN_PARADA:
+		paradas += 1
+		_sumar_furia(18.0)
+		quien.aturdir(1.0, -hacia)
+		_congelado = 0.12
+		quien._congelado = 0.12
+		impacto.emit(punto, "parada", 1.4)
+		sonido.emit("parada")
+		return
+	resistencia -= dano * 1.5 * d["rompe"]
+	_sin_regen = 0.8
+	vida = maxf(1.0, vida - dano * 0.1)
+	_congelado = 0.05
+	quien._congelado = 0.05
+	velocity.x = hacia * d["empuje"] * 0.6
+	impacto.emit(punto, "bloqueo", 1.0)
+	sonido.emit("bloqueo")
+	if resistencia <= 0.0:
+		resistencia = 0.0
+		aturdir(1.2, hacia)
+	else:
+		_poner_anim("bloqueo_golpe", true)
+	cambio.emit()
+
+
+func aturdir(cuanto: float, hacia: int) -> void:
+	if estado == Estado.MUERTO:
+		return
+	ataque = ""
+	_dur_estado = cuanto
+	velocity.x = hacia * 90.0
+	_cambiar(Estado.ATURDIDO)
+	_poner_anim("aturdido", true)
+
+
+func _morir(hacia: int) -> void:
+	mirando = -hacia
+	ataque = ""
+	velocity.x = hacia * 120.0
+	_cambiar(Estado.MUERTO)
+	_poner_anim("muerte", true)
+	cambio.emit()
+	murio.emit(self)
+
+
+func _sumar_furia(x: float) -> void:
+	furia = clampf(furia + x, 0.0, 100.0)
+	cambio.emit()
+
+
+## Cierra el combate: sin órdenes y con la pose indicada.
+func terminar(anim: String) -> void:
+	activo = false
+	if estado != Estado.MUERTO:
+		ataque = ""
+		_cambiar(Estado.FIN)
+		_poner_anim(anim, true)
+
+
+func curar(parte: float) -> void:
+	vida = minf(datos["vida"], vida + datos["vida"] * parte)
+	resistencia = datos["resistencia"]
+	cambio.emit()
