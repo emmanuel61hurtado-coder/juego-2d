@@ -82,6 +82,8 @@ func _barras(l: Luchador, i: int, x: float, lado: int) -> void:
 	_relleno(x, 23, 232, 7, lado, _fantasma[i], Color("e8c890"))
 	_relleno(x, 23, 232, 7, lado, r, Color("a02420").lightened(pulso))
 	_relleno(x, 23, 232, 2, lado, r, Color("d8543c").lightened(pulso))
+	if l.datos.get("jefe", false):     # marca del cambio de fase
+		_lienzo.draw_rect(Rect2(x + lado * 118.0 - 1.0, 21, 2, 11), Estilo.ORO)
 	_marco(x, 34, 168, 7, lado)
 	var cansado: bool = i == 0 and _cansancio > 0.0 and int(_t * 16.0) % 2 == 0
 	_relleno(x, 36, 164, 3, lado, l.resistencia / float(l.datos["resistencia"]), Color("e8604a") if cansado else Color("8aa054"))
