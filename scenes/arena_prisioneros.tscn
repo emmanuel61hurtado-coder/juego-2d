@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/combate/arena.gd" id="s"]
+[ext_resource type="Texture2D" path="res://assets/fondos/cielo.png" id="cielo"]
+[ext_resource type="Texture2D" path="res://assets/fondos/arcos.png" id="arcos"]
+[ext_resource type="Texture2D" path="res://assets/fondos/gradas.png" id="gradas"]
+[ext_resource type="Texture2D" path="res://assets/fondos/muro.png" id="muro"]
+[ext_resource type="Texture2D" path="res://assets/fondos/suelo.png" id="suelo"]
+[ext_resource type="Texture2D" path="res://assets/fondos/frente.png" id="frente"]
+
+[sub_resource type="WorldBoundaryShape2D" id="piso"]
+
+[sub_resource type="WorldBoundaryShape2D" id="izq"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="der"]
+normal = Vector2(-1, 0)
+
+[node name="ArenaPrisioneros" type="Node2D"]
+script = ExtResource("s")
+
+[node name="Cielo" type="Sprite2D" parent="."]
+position = Vector2(100, -20)
+texture = ExtResource("cielo")
+centered = false
+
+[node name="Arcos" type="Sprite2D" parent="."]
+position = Vector2(70, 40)
+texture = ExtResource("arcos")
+centered = false
+
+[node name="Gradas" type="Sprite2D" parent="."]
+position = Vector2(30, 68)
+texture = ExtResource("gradas")
+centered = false
+vframes = 4
+
+[node name="Muro" type="Sprite2D" parent="."]
+position = Vector2(0, 168)
+texture = ExtResource("muro")
+centered = false
+
+[node name="Suelo" type="Sprite2D" parent="."]
+position = Vector2(0, 256)
+texture = ExtResource("suelo")
+centered = false
+
+[node name="Antorchas" type="Node2D" parent="."]
+
+[node name="Ambiente" type="CanvasModulate" parent="."]
+color = Color(0.66, 0.58, 0.62, 1)
+
+[node name="Muros" type="StaticBody2D" parent="."]
+
+[node name="Piso" type="CollisionShape2D" parent="Muros"]
+position = Vector2(480, 308)
+shape = SubResource("piso")
+
+[node name="Izquierda" type="CollisionShape2D" parent="Muros"]
+position = Vector2(50, 200)
+shape = SubResource("izq")
+
+[node name="Derecha" type="CollisionShape2D" parent="Muros"]
+position = Vector2(910, 200)
+shape = SubResource("der")
+
+[node name="Luchadores" type="Node2D" parent="."]
+
+[node name="Efectos" type="Node2D" parent="."]
+
+[node name="Frente" type="Sprite2D" parent="."]
+position = Vector2(-80, 300)
+texture = ExtResource("frente")
+centered = false
+
+[node name="Camara" type="Camera2D" parent="."]
+position = Vector2(480, 236)
+zoom = Vector2(1.4, 1.4)
