@@ -352,7 +352,7 @@ func recibir(quien: Luchador, d: Dictionary, punto: Vector2) -> void:
 		return
 	var dano: float = d["dano"] * quien.datos["fuerza"]
 	var hacia: int = 1 if global_position.x > quien.global_position.x else -1
-	if estado == Estado.BLOQUEO and mirando == -hacia:
+	if estado == Estado.BLOQUEO and mirando == -hacia and not d.get("imparable", false):
 		_recibir_bloqueando(quien, d, dano, punto, hacia)
 		return
 	vida = maxf(0.0, vida - dano)
