@@ -5,6 +5,7 @@ const JUGADOR: PackedScene = preload("res://scenes/jugador.tscn")
 const RIVAL: PackedScene = preload("res://scenes/rival.tscn")
 const JEFE: PackedScene = preload("res://scenes/jefe.tscn")
 const DESCANSO: float = 0.45      # parte de la vida que recupera entre combates
+const DESCANSO_JEFE: float = 0.7
 
 var jugador: Jugador
 var rival: Rival
@@ -56,7 +57,7 @@ func _nueva_ronda() -> void:
 	jugador.rival = rival
 	rival.rival = jugador
 	if ronda > 0:
-		jugador.curar(DESCANSO)
+		jugador.curar(DESCANSO_JEFE if es_jefe else DESCANSO)
 		jugador._a_libre()
 	jugador.position = Vector2(380.0, 308.0)
 	jugador.velocity = Vector2.ZERO
