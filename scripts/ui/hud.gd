@@ -104,3 +104,30 @@ func _marco(x: float, y: float, w: float, h: float, lado: int) -> void:
 func _relleno(x: float, y: float, w: float, h: float, lado: int, parte: float, c: Color) -> void:
 	var a: float = w * clampf(parte, 0.0, 1.0)
 	_lienzo.draw_rect(Rect2(x + 2 if lado > 0 else x - 2 - a, y, a, h), c)
+
+
+func anunciar(titulo: String, sub: String, dur: float) -> void:
+	_titulo.text = titulo
+	_sub.text = sub
+	_titulo.modulate.a = 0.0
+	_sub.modulate.a = 0.0
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_titulo, "modulate:a", 1.0, 0.15)
+	tw.tween_property(_sub, "modulate:a", 1.0, 0.25)
+	await get_tree().create_timer(dur, false).timeout
+	_titulo.text = ""
+	_sub.text = ""
+
+
+func fundir(oscuro: bool) -> void:
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0 if oscuro else 0.0, 0.35)
+	await tw.finished
+
+
+func _capa() -> ColorRect:
+	var c := ColorRect.new()
+	c.color = Color(0.03, 0.02, 0.02, 0.62)
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(c)
+	return c
