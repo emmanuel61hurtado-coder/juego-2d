@@ -66,6 +66,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_arena.camara.position.y = 228.0
 	_arena.camara.position.x = 480.0 + 130.0 * sin(_t * 0.15)
 
 
