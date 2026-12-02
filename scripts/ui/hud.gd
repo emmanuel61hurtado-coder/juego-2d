@@ -131,3 +131,25 @@ func _capa() -> ColorRect:
 	c.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(c)
 	return c
+
+
+func _alternar_pausa() -> void:
+	if _pausa != null:
+		_pausa.queue_free()
+		_pausa = null
+		get_tree().paused = false
+		return
+	get_tree().paused = true
+	_pausa = _capa()
+	var col: VBoxContainer = Estilo.panel(_pausa)
+	col.add_child(Estilo.etiqueta("PAUSA", 22, Estilo.ORO))
+	var b: Button = Estilo.boton("Reanudar", _alternar_pausa)
+	col.add_child(b)
+	col.add_child(Estilo.boton("Reiniciar", _ir.bind("res://scenes/combate.tscn")))
+	col.add_child(Estilo.boton("Menú principal", _ir.bind("res://scenes/menu.tscn")))
+	b.grab_focus()
+
+
+func _ir(ruta: String) -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(ruta)
