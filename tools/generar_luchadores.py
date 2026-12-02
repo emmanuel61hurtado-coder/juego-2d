@@ -602,12 +602,13 @@ def hacer_estela(a, b, c):
     e, n = {}, 90
     for i in range(n + 1):
         J = esqueleto(mezcla(a, b, i / n), c)
-        (x0, y0), (x1, y1) = J["a0"], J["a1"]
-        for s in range(0, 26):
-            t = .45 + .55 * s / 25
-            al = int(30 + 175 * (i / n) ** 1.6 * (t ** 2))
-            q = (int(lerp(x0, x1, t)), int(lerp(y0, y1, t)))
-            e[q] = max(e.get(q, 0), al)
+        for m0, m1 in (("a0", "a1"), ("b0", "b1"))[:2 if c.get("doble") else 1]:
+            (x0, y0), (x1, y1) = J[m0], J[m1]
+            for s in range(0, 26):
+                t = .45 + .55 * s / 25
+                al = int(30 + 175 * (i / n) ** 1.6 * (t ** 2))
+                q = (int(lerp(x0, x1, t)), int(lerp(y0, y1, t)))
+                e[q] = max(e.get(q, 0), al)
     return e
 
 
