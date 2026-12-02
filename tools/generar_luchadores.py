@@ -267,10 +267,10 @@ def esqueleto(po, c):
     return J
 
 
-def dib_arma(lz, J, c):
-    s, k = direc(J["W"])
+def dib_arma(lz, J, c, ang="W", mano="mF"):
+    s, k = direc(J[ang])
     m = {}
-    x, y = J["mF"]
+    x, y = J[mano]
 
     def pt(l, o=0):
         return x + s * l + k * o, y + k * l - s * o
@@ -506,7 +506,9 @@ def render(po, c, nivel, estela=None):
         lz.grupo(m)
 
     # --- de atrás hacia adelante ---
-    brazo(J["sB"], J["eB"], J["mB"], None)
+    brazo(J["sB"], J["eB"], J["mB"], c.get("manica") if c.get("doble") else None)
+    if c.get("doble"):
+        dib_arma(lz, J, c, "W2", "mB")
     if c["escudo"] == "red":
         dib_escudo(lz, J, c)
     pierna(J["hB"], J["rB"], J["pB"], c.get("greba"), -.10)
