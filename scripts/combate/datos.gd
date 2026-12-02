@@ -18,13 +18,13 @@ const LUCHADORES: Dictionary = {
 		"velocidad": 155, "fuerza": 1.0, "alto": 50, "firme": false},
 	"provocator": {"nombre": "VARRO", "clase": "Provocator", "vida": 120, "resistencia": 90, "regen": 18.0,
 		"velocidad": 120, "fuerza": 0.85, "alto": 50, "firme": false,
-		"ia": {"alcance": 44, "agresividad": 0.50, "bloqueo": 0.22, "esquiva": 0.06, "fuerte": 0.18, "combo": 2, "reaccion": 0.20, "retirada": 0.55}},
+		"ia": {"alcance": 52, "agresividad": 0.50, "bloqueo": 0.22, "esquiva": 0.06, "fuerte": 0.18, "combo": 2, "reaccion": 0.20, "retirada": 0.55}},
 	"retiarius": {"nombre": "KALENDIO", "clase": "Retiarius", "vida": 130, "resistencia": 110, "regen": 26.0,
 		"velocidad": 150, "fuerza": 0.95, "alto": 49, "firme": false,
-		"ia": {"alcance": 62, "agresividad": 0.58, "bloqueo": 0.05, "esquiva": 0.46, "fuerte": 0.30, "combo": 2, "reaccion": 0.14, "retirada": 0.9}},
+		"ia": {"alcance": 70, "agresividad": 0.58, "bloqueo": 0.05, "esquiva": 0.46, "fuerte": 0.30, "combo": 2, "reaccion": 0.14, "retirada": 0.9}},
 	"murmillo": {"nombre": "CRIXO", "clase": "Murmillo", "vida": 190, "resistencia": 130, "regen": 18.0,
 		"velocidad": 98, "fuerza": 1.2, "alto": 54, "firme": true,
-		"ia": {"alcance": 46, "agresividad": 0.52, "bloqueo": 0.62, "esquiva": 0.0, "fuerte": 0.42, "combo": 3, "reaccion": 0.13, "retirada": 0.25}},
+		"ia": {"alcance": 54, "agresividad": 0.52, "bloqueo": 0.62, "esquiva": 0.0, "fuerte": 0.42, "combo": 3, "reaccion": 0.13, "retirada": 0.25}},
 }
 
 const RIVALES_ARENA: Array[String] = ["provocator", "retiarius", "murmillo"]
