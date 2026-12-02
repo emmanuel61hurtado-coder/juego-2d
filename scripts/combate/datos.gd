@@ -1,0 +1,39 @@
+class_name Datos
+## Números del combate en un solo lugar: balancear no exige tocar la lógica.
+
+## rompe: multiplicador contra la resistencia de quien bloquea.
+## ventanas: tramos de fotogramas que golpean por separado (si falta, uno solo).
+const ATAQUES: Dictionary = {
+	"rapido1": {"dano": 7, "coste": 9, "empuje": 70, "aturde": 0.28, "rompe": 1.0, "avance": 70, "sigue": "rapido2"},
+	"rapido2": {"dano": 8, "coste": 9, "empuje": 80, "aturde": 0.30, "rompe": 1.0, "avance": 120, "sigue": "rapido3"},
+	"rapido3": {"dano": 12, "coste": 13, "empuje": 190, "aturde": 0.42, "rompe": 1.3, "avance": 90, "sigue": ""},
+	"fuerte": {"dano": 18, "coste": 24, "empuje": 230, "aturde": 0.5, "rompe": 2.1, "avance": 140, "sigue": ""},
+	"aereo": {"dano": 11, "coste": 12, "empuje": 120, "aturde": 0.36, "rompe": 1.2, "avance": 0, "sigue": ""},
+	"especial": {"dano": 13, "coste": 0, "empuje": 90, "aturde": 0.45, "rompe": 1.6, "avance": 110, "sigue": "",
+		"ventanas": [[3, 4], [6, 7], [10, 11]]},
+}
+
+const LUCHADORES: Dictionary = {
+	"heroe": {"nombre": "EL DESCONOCIDO", "clase": "Thraex", "vida": 110, "resistencia": 100, "regen": 24.0,
+		"velocidad": 155, "fuerza": 1.0, "alto": 50, "firme": false},
+	"provocator": {"nombre": "VARRO", "clase": "Provocator", "vida": 85, "resistencia": 90, "regen": 18.0,
+		"velocidad": 120, "fuerza": 0.85, "alto": 50, "firme": false,
+		"ia": {"alcance": 44, "agresividad": 0.50, "bloqueo": 0.22, "esquiva": 0.06, "fuerte": 0.18, "combo": 2, "reaccion": 0.20, "retirada": 0.55}},
+	"retiarius": {"nombre": "KALENDIO", "clase": "Retiarius", "vida": 88, "resistencia": 110, "regen": 26.0,
+		"velocidad": 150, "fuerza": 0.95, "alto": 49, "firme": false,
+		"ia": {"alcance": 62, "agresividad": 0.58, "bloqueo": 0.05, "esquiva": 0.46, "fuerte": 0.30, "combo": 2, "reaccion": 0.14, "retirada": 0.9}},
+	"murmillo": {"nombre": "CRIXO", "clase": "Murmillo", "vida": 140, "resistencia": 130, "regen": 18.0,
+		"velocidad": 98, "fuerza": 1.2, "alto": 54, "firme": true,
+		"ia": {"alcance": 46, "agresividad": 0.52, "bloqueo": 0.62, "esquiva": 0.0, "fuerte": 0.42, "combo": 3, "reaccion": 0.13, "retirada": 0.25}},
+}
+
+const RIVALES_ARENA: Array[String] = ["provocator", "retiarius", "murmillo"]
+
+static var _anims: Dictionary = {}
+
+
+static func anims(id: String) -> Dictionary:
+	if _anims.is_empty():
+		var texto: String = FileAccess.get_file_as_string("res://assets/sprites/anims.json")
+		_anims = JSON.parse_string(texto)
+	return _anims["luchadores"][id]
