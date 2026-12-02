@@ -246,3 +246,21 @@ func _estado_ataque(delta: float) -> void:
 		_a_libre()
 	elif _anim_terminada():
 		_a_libre()
+
+
+func _esquivar() -> void:
+	var dir: int = int(signf(mov)) if mov != 0.0 else -mirando
+	mirando = dir
+	velocity.x = dir * 290.0
+	_invulnerable = 0.30
+	_cambiar(Estado.ESQUIVA)
+	_poner_anim("esquiva", true)
+	sonido.emit("esquiva")
+	impacto.emit(global_position, "polvo", 0.8)
+
+
+func _estado_esquiva() -> void:
+	velocity.x = mirando * lerpf(290.0, 120.0, clampf(_t_estado / 0.4, 0.0, 1.0))
+	if _anim_terminada():
+		velocity.x *= 0.4
+		_a_libre()
