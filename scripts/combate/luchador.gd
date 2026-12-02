@@ -176,3 +176,73 @@ func _encarar() -> void:
 		var d: float = rival.global_position.x - global_position.x
 		if absf(d) > 4.0:
 			mirando = 1 if d > 0.0 else -1
+
+
+func _intentar_accion() -> bool:
+	if is_on_floor() and _tomar("esquivar") and _gastar(18.0):
+		_esquivar()
+		return true
+	if is_on_floor() and furia >= 100.0 and _tomar("especial"):
+		furia = 0.0
+		cambio.emit()
+		sonido.emit("furia")
+		return _atacar("especial")
+	if _tomar("fuerte"):
+		return _atacar("fuerte" if is_on_floor() else "aereo")
+	if _tomar("rapido"):
+		return _atacar("rapido1" if is_on_floor() else "aereo")
+	return false
+
+
+func _gastar(coste: float) -> bool:
+	if resistencia < minf(coste, 6.0):
+		sonido.emit("sin_aire")
+		return false
+	resistencia = maxf(0.0, resistencia - coste)
+	_sin_regen = 0.55
+	cambio.emit()
+	return true
+
+
+func _atacar(nombre: String) -> bool:
+	if not _gastar(Datos.ATAQUES[nombre]["coste"]):
+		return false
+	if is_on_floor():
+		if mov != 0.0 and (rival == null or absf(rival.global_position.x - global_position.x) > 70.0):
+			mirando = 1 if mov > 0.0 else -1
+		else:
+			_encarar()
+	ataque = nombre
+	_ventana_golpeada = -1
+	_cambiar(Estado.ATAQUE)
+	_poner_anim(nombre, true)
+	return true
+
+
+func _ventanas() -> Array:
+	return Datos.ATAQUES[ataque].get("ventanas", [_info[ataque]["activo"]])
+
+
+func _estado_ataque(delta: float) -> void:
+	var d: Dictionary = Datos.ATAQUES[ataque]
+	var v: Array = _ventanas()
+	var ini: int = int(v[0][0])
+	var fin: int = int(v[v.size() - 1][1])
+	if is_on_floor():
+		var avanza: bool = _fotograma >= ini - 1 and _fotograma <= fin
+		velocity.x = move_toward(velocity.x, mirando * d["avance"] if avanza else 0.0, 1400.0 * delta)
+	# Tras la ventana activa se puede encadenar o salir esquivando.
+	if _fotograma > fin:
+		if is_on_floor() and _tomar("esquivar") and _gastar(18.0):
+			_esquivar()
+			return
+		if d["sigue"] != "" and _tomar("rapido"):
+			_atacar(d["sigue"])
+			return
+		if ataque.begins_with("rapido") and _tomar("fuerte"):
+			_atacar("fuerte")
+			return
+	if ataque == "aereo" and is_on_floor() and _t_estado > 0.1:
+		_a_libre()
+	elif _anim_terminada():
+		_a_libre()
