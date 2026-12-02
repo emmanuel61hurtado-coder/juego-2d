@@ -7,6 +7,7 @@
 - **Victoria:** vencer a los 3 rivales de la arena. **Derrota:** vida en 0. Se recupera 45 % de vida entre combates.
 - **Fuera de alcance por ahora:** multijugador, 3D, mundo abierto.
 - **Clases:** Thraex (héroe: sica y parmula), Provocator (gladius, peto), Retiarius (tridente, red, galerus, sin casco), Murmillo (scutum, casco con cresta, manica).
+- **Jefe:** Sexto Férreo, Dimachaerus (dos espadas). Salto con onda; a media vida ruge y suma el giro imparable (brilla en rojo). Tras cada patrón queda agotado.
 
 ## Dónde está cada cosa
 - `scripts/combate/datos.gd`: todos los números (ataques, luchadores, IA).
