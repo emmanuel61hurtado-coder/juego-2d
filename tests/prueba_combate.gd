@@ -150,6 +150,16 @@ func _probar() -> void:
 	await _pasos(60)
 	_asegurar(_a.is_on_floor(), "y vuelve al suelo")
 
+	await _pareja("heroe", "murmillo", 40.0)
+	var minima: float = 99.0
+	for i in 150:
+		if i % 25 == 0:
+			_a.pedir("rapido")
+			_b.pedir("fuerte")
+		await _pasos(1)
+		minima = minf(minima, absf(_a.global_position.x - _b.global_position.x))
+	_asegurar(minima >= 33.0, "los cuerpos no se montan al pelear (mínimo %.1f px)" % minima)
+
 	for id in Datos.RIVALES_ARENA:
 		var alcance: float = Datos.LUCHADORES[id]["ia"]["alcance"]
 		for orden in ["rapido", "fuerte"]:
