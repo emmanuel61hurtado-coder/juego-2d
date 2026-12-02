@@ -432,3 +432,59 @@ func curar(parte: float) -> void:
 	vida = minf(datos["vida"], vida + datos["vida"] * parte)
 	resistencia = datos["resistencia"]
 	cambio.emit()
+
+
+# --- Animación ----------------------------------------------------------------
+
+func _poner_anim(nombre: String, reiniciar: bool = false) -> void:
+	if _anim == nombre and not reiniciar:
+		return
+	_anim = nombre
+	_anim_t = 0.0
+	_fotograma = 0
+
+
+func _avanzar_anim(delta: float) -> void:
+	var a: Dictionary = _info[_anim]
+	_anim_t += delta * float(a["fps"])
+	var n: int = int(a["n"])
+	_fotograma = int(_anim_t) % n if a["bucle"] else mini(int(_anim_t), n - 1)
+	if _anim == "correr" and _fotograma % 4 == 1 and _paso_antes != _fotograma:
+		sonido.emit("paso")
+		impacto.emit(global_position, "polvo", 0.25)
+	if _anim == ataque and ataque != "" and _paso_antes != _fotograma:
+		for v in _ventanas():
+			if _fotograma == int(v[0]) - 1:
+				sonido.emit("tajo_fuerte" if ataque == "fuerte" else "tajo")
+	_paso_antes = _fotograma
+
+
+func _anim_terminada() -> bool:
+	return not _info[_anim]["bucle"] and _anim_t >= float(_info[_anim]["n"])
+
+
+func _actualizar_vista() -> void:
+	var r: float = vida / float(datos["vida"])
+	_sprite.texture = _texturas[0 if r > 0.66 else (1 if r > 0.33 else 2)]
+	_sprite.frame_coords = Vector2i(_fotograma, int(_info[_anim]["fila"]))
+	_sprite.flip_h = mirando < 0
+	_sprite.offset = Vector2(-ORIGEN.x if mirando > 0 else ORIGEN.x - CELDA.x, -ORIGEN.y)
+	queue_redraw()
+
+
+func _draw() -> void:
+	var alto: float = clampf(1.0 - (308.0 - global_position.y) / 140.0, 0.4, 1.0)
+	draw_set_transform(Vector2(0, 308.0 - global_position.y), 0.0, Vector2(1.0, 0.2))
+	draw_circle(Vector2.ZERO, 17.0 * alto, Color(0.05, 0.02, 0.03, 0.5 * alto))
+
+
+## Dos gladiadores en el suelo no se atraviesan (rodando sí se puede pasar).
+func _separar() -> void:
+	if rival == null or estado == Estado.ESQUIVA or rival.estado == Estado.ESQUIVA:
+		return
+	if estado == Estado.MUERTO or rival.estado == Estado.MUERTO:
+		return
+	var d: Vector2 = global_position - rival.global_position
+	if absf(d.x) < 22.0 and absf(d.y) < 40.0:
+		var lado: float = signf(d.x) if d.x != 0.0 else float(-mirando)
+		global_position.x = clampf(global_position.x + lado * (22.0 - absf(d.x)) * 0.35, 60.0, 900.0)
