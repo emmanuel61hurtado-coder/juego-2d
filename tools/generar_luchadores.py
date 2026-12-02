@@ -329,7 +329,7 @@ def dib_escudo(lz, J, c):
                 q = fn(u / hw, v / hh)
                 if q:
                     m[(xx, yy)] = q
-    tela = c["escudo_color"]
+    tela = c.get("escudo_color")
     if c["escudo"] == "scutum":
         def fn(u, v):
             if abs(v) > 1 or abs(u + .25 * v * v) > 1:
@@ -638,6 +638,9 @@ LUCHADORES = [
          escudo="red", escudo_color=LINO, tela=AZUL, galerus=1, manica=LINO, grosor=.92, cinto=BRONCE),
     dict(id="murmillo", piel=PIEL, casco="murmillo", casco_color=BRONCE, cresta=ROJO, arma="gladius", arma_largo=22, escudo="scutum",
          escudo_color=ROJO, tela=LINO, greba=BRONCE, manica=HIERRO, hombrera=BRONCE, grosor=1.14, esc=1.06, cinto=ORO, escudo_delante=1),
+    dict(id="dimachaerus", piel=PIEL_M, casco="tracio", casco_color=HIERRO, cresta=ROJO, arma="gladius", arma_largo=25, escudo="", doble=1,
+         tela=rampa("0c080c", "1c141c", "30222c", "4a3440", "6c4c58"), greba=HIERRO, grebas2=1, manica=HIERRO, hombrera=HIERRO,
+         correa=1, grosor=1.18, esc=1.12, cinto=ORO),
 ]
 
 
