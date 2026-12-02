@@ -108,7 +108,7 @@ def poligono(m, pts, color_fn):
 
 
 BASE = dict(px=0, py=0, T=8, H=4, FA1=-25, FA2=62, BA1=38, BA2=88, FL1=-12, FL2=-30,
-            BL1=32, BL2=4, W=128, S=0, R=0, aire=0)
+            BL1=32, BL2=4, W=128, W2=25, S=0, R=0, aire=0)
 
 
 def P(**k):
@@ -254,12 +254,16 @@ def esqueleto(po, c):
     dy = SUELO - bajo - po["aire"] + po["py"]
     J = {k: (v[0], v[1] + dy) for k, v in J.items()}
     J["W"] = po["W"] - po["R"]
+    J["W2"] = po["BA2"] + po["W2"] - po["R"]
     J["S"] = po["S"] - po["R"]
     J["T"] = po["T"] + po["R"]
     L = c["arma_largo"]
     s, k = direc(J["W"])
     J["a0"] = (J["mF"][0] + s * c.get("arma_ini", 3), J["mF"][1] + k * c.get("arma_ini", 3))
     J["a1"] = (J["mF"][0] + s * L, J["mF"][1] + k * L)
+    s, k = direc(J["W2"])
+    J["b0"] = (J["mB"][0] + s * 3, J["mB"][1] + k * 3)
+    J["b1"] = (J["mB"][0] + s * L, J["mB"][1] + k * L)
     return J
 
 
