@@ -4,7 +4,7 @@
 
 ## Diseño en una página
 - **Bucle:** leer al rival → atacar, bloquear o esquivar → gestionar resistencia → soltar la furia → siguiente rival.
-- **Victoria:** vencer a los 3 rivales de la arena. **Derrota:** vida en 0. Se recupera 45 % de vida entre combates.
+- **Victoria:** vencer a los 3 rivales y al jefe de la arena. **Derrota:** vida en 0. Se recupera 45 % de vida entre combates y 70 % antes del jefe.
 - **Fuera de alcance por ahora:** multijugador, 3D, mundo abierto.
 - **Clases:** Thraex (héroe: sica y parmula), Provocator (gladius, peto), Retiarius (tridente, red, galerus, sin casco), Murmillo (scutum, casco con cresta, manica).
 - **Jefe:** Sexto Férreo, Dimachaerus (dos espadas). Salto con onda; a media vida ruge y suma el giro imparable (brilla en rojo). Tras cada patrón queda agotado.
