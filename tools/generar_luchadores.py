@@ -151,7 +151,7 @@ def correr(n, amp, lean):
     return r
 
 
-def anims(tridente=False, pesado=False):
+def anims(tridente=False, pesado=False, doble=False):
     a = {}
     g = P(T=12 if pesado else 8, W=100 if tridente else 128, FA2=78 if tridente else 62)
     if tridente:
@@ -217,6 +217,23 @@ def anims(tridente=False, pesado=False):
     a["muerte"] = (claves(10, (0, dol), (3, mu), (5, mu), (8, tend), (9, tend)), 11, 0, None)
     vi = P(T=-8, H=-14, FA1=150, FA2=172, W=184, BA1=-10, BA2=40, FL1=-10, FL2=-12, BL1=16, BL2=4)
     a["victoria"] = (claves(8, (0, g), (3, vi), (5, dict(vi, FA1=158, T=-11)), (7, vi)), 9, 0, None)
+    if doble:
+        e0 = P(T=-6, BA1=-50, BA2=150, W2=40, FA1=-30, FA2=50, px=-4)
+        e1 = P(T=24, BA1=80, BA2=92, W2=0, FA1=-40, FA2=10, W=60, px=10, BL1=58, BL2=-2, FL1=-40, FL2=-52)
+        a["rapido2"] = (claves(7, (0, tajo2), (2, e0), (3, e1), (4, e1), (6, g)), 20, 0, (3, 4))
+        c0 = P(T=-12, FA1=-70, FA2=170, W=220, BA1=-40, BA2=165, W2=45, px=-4)
+        c1 = P(T=30, FA1=72, FA2=88, W=92, BA1=64, BA2=84, W2=10, px=10, BL1=58, BL2=-2, FL1=-40, FL2=-52)
+        a["rapido3"] = (claves(8, (0, e1), (2, c0), (4, c1), (5, c1), (7, g)), 17, 0, (4, 5))
+        gA = P(T=10, FA1=84, FA2=90, W=90, BA1=-84, BA2=-90, W2=0, FL1=-26, FL2=-46, BL1=44, BL2=0)
+        gB = P(T=10, FA1=-84, FA2=-90, W=-90, BA1=84, BA2=90, W2=0, FL1=34, FL2=-4, BL1=-18, BL2=-44)
+        car = P(T=-14, FA1=-80, FA2=-60, W=-60, BA1=-50, BA2=-40, W2=0, FL1=-4, FL2=-40, BL1=40, BL2=-10)
+        a["giro"] = (claves(18, (0, g), (4, car), (6, car), (7, gA), (9, gB), (11, gA), (13, gB), (15, gA), (17, g)), 15, 0, (7, 15))
+        ag = P(T=42, H=30, FA1=-75, FA2=-75, W=-78, BA1=-58, BA2=-68, W2=0, FL1=34, FL2=-70, BL1=70, BL2=-36)
+        al = P(T=-10, FA1=150, FA2=178, W=190, BA1=140, BA2=170, W2=20, FL1=10, FL2=-60, BL1=64, BL2=-30)
+        ap = P(T=46, FA1=42, FA2=58, W=52, BA1=52, BA2=66, W2=-8, FL1=-20, FL2=-64, BL1=72, BL2=-14, px=6)
+        a["aplastar"] = (claves(18, (0, g), (3, ag), (5, ag), (6, al), (9, al), (10, ap), (13, ap), (17, g)), 15, 0, (10, 11))
+        ru = P(T=-18, H=-24, FA1=-64, FA2=-26, W=-14, BA1=96, BA2=128, W2=10, FL1=-22, FL2=-30, BL1=30, BL2=8)
+        a["rugido"] = (claves(14, (0, g), (3, ru), (10, dict(ru, T=-21)), (13, g)), 11, 0, None)
     return a
 
 
@@ -633,7 +650,7 @@ def main():
     for c in LUCHADORES:
         if len(sys.argv) > 1 and c["id"] not in sys.argv[1:]:
             continue
-        an = anims(c["arma"] == "tridente", c["escudo"] == "scutum")
+        an = anims(c["arma"] == "tridente", c["escudo"] == "scutum", bool(c.get("doble")))
         ncol = max(len(v[0]) for v in an.values())
         info = {}
         for nivel in range(3):
