@@ -29,7 +29,7 @@ Nada de sintaxis de Godot 3; `snake_case`; textos en español; señales, no ruta
 - [x] Fase 3: protagonista y animaciones
 - [x] Fase 4: combate
 - [x] Fase 5: tres rivales con IA (básico, ágil, defensivo)
-- [ ] Fase 6: arena hecha; **falta el primer jefe**
+- [x] Fase 6: primera arena y primer jefe
 - [ ] Fase 7: experiencia, monedas, inventario, tienda
 - [ ] Fase 8: campeonatos 2 a 5
 - [ ] Fase 9: pantallas restantes, configuración, pulido
