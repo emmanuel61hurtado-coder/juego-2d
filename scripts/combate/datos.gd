@@ -35,7 +35,7 @@ const LUCHADORES: Dictionary = {
 		"ia": {"alcance": 56, "agresividad": 0.60, "bloqueo": 0.16, "esquiva": 0.10, "fuerte": 0.22, "combo": 3, "reaccion": 0.15, "retirada": 0.45}},
 }
 
-const RIVALES_ARENA: Array[String] = ["provocator", "retiarius", "murmillo"]
+const RIVALES_ARENA: Array[String] = ["provocator", "retiarius", "murmillo", "dimachaerus"]
 
 static var _anims: Dictionary = {}
 
