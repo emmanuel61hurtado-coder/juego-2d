@@ -22,7 +22,7 @@ Nada de sintaxis de Godot 3; `snake_case`; textos en español; señales, no ruta
 
 ## Pruebas
 - `godot --headless --fixed-fps 60 --path . res://tests/prueba_combate.tscn`
-- `godot --headless --fixed-fps 60 --path . res://tests/prueba_partida.tscn` (bot; escribe en el guardado)
+- `godot --headless --fixed-fps 60 --path . res://tests/prueba_partida.tscn` (bot; al terminar restaura el guardado)
 
 ## Avance
 - [x] Fases 1 y 2: inspección y estructura
