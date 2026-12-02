@@ -15,7 +15,7 @@ const ORIGEN := Vector2(64, 96)
 const GRAVEDAD: float = 980.0
 const SALTO: float = -345.0
 const MARGEN_PARADA: float = 0.15
-const DISTANCIA_MINIMA: float = 36.0   # entre cuerpos: evita que se monten
+const DISTANCIA_MINIMA: float = 46.0   # entre cuerpos: evita que se monten
 const MEMORIA_ENTRADA: float = 0.16
 
 var id: String = "heroe"
