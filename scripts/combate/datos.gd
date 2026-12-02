@@ -11,6 +11,11 @@ const ATAQUES: Dictionary = {
 	"aereo": {"dano": 11, "coste": 12, "empuje": 120, "aturde": 0.36, "rompe": 1.2, "avance": 0, "sigue": ""},
 	"especial": {"dano": 13, "coste": 0, "empuje": 90, "aturde": 0.45, "rompe": 1.6, "avance": 110, "sigue": "",
 		"ventanas": [[3, 4], [6, 7], [10, 11]]},
+	# Patrones de jefe. imparable: no se bloquea. alrededor: golpea también detrás.
+	"aplastar": {"dano": 20, "coste": 0, "empuje": 230, "aturde": 0.5, "rompe": 1.8, "avance": 0, "sigue": "", "patron": true},
+	"onda": {"dano": 12, "coste": 0, "empuje": 200, "aturde": 0.45, "rompe": 1.4, "avance": 0, "sigue": ""},
+	"giro": {"dano": 11, "coste": 0, "empuje": 150, "aturde": 0.36, "rompe": 1.0, "avance": 190, "sigue": "", "patron": true,
+		"imparable": true, "alrededor": true, "ventanas": [[7, 8], [11, 12], [15, 15]]},
 }
 
 const LUCHADORES: Dictionary = {
