@@ -30,6 +30,9 @@ const LUCHADORES: Dictionary = {
 	"murmillo": {"nombre": "CRIXO", "clase": "Murmillo", "vida": 190, "resistencia": 130, "regen": 18.0,
 		"velocidad": 98, "fuerza": 1.2, "alto": 54, "firme": true,
 		"ia": {"alcance": 54, "agresividad": 0.52, "bloqueo": 0.62, "esquiva": 0.0, "fuerte": 0.42, "combo": 3, "reaccion": 0.13, "retirada": 0.25}},
+	"dimachaerus": {"nombre": "SEXTO FÉRREO", "clase": "Dimachaerus, campeón de los prisioneros", "vida": 250, "resistencia": 140, "regen": 24.0,
+		"velocidad": 122, "fuerza": 1.0, "alto": 56, "firme": true, "jefe": true,
+		"ia": {"alcance": 56, "agresividad": 0.60, "bloqueo": 0.16, "esquiva": 0.10, "fuerte": 0.22, "combo": 3, "reaccion": 0.15, "retirada": 0.45}},
 }
 
 const RIVALES_ARENA: Array[String] = ["provocator", "retiarius", "murmillo"]
