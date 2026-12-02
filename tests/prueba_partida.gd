@@ -67,7 +67,7 @@ func _physics_process(delta: float) -> void:
 		Input.action_release("bloquear")
 	Input.action_release("mover_izquierda")
 	Input.action_release("mover_derecha")
-	if absf(dx) > 46.0:
+	if absf(dx) > 52.0:
 		Input.action_press("mover_derecha" if dx > 0 else "mover_izquierda")
 	elif not amenaza and randf() < 0.10:
 		_pulsar(["ataque_rapido", "ataque_rapido", "ataque_rapido", "ataque_fuerte", "especial", "saltar"].pick_random())
