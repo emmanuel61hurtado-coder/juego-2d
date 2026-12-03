@@ -17,6 +17,7 @@ var _material_luz := CanvasItemMaterial.new()
 @onready var camara: Camera2D = $Camara
 @onready var _gradas: Sprite2D = $Gradas
 @onready var _efectos: Node2D = $Efectos
+@onready var sangre: Node2D = $Sangre
 
 
 func _ready() -> void:
@@ -96,6 +97,8 @@ func _mover_camara(delta: float) -> void:
 
 
 func efecto(pos: Vector2, tipo: String, fuerza: float) -> void:
+	if tipo == "golpe":
+		$Sangre.salpicar(pos, fuerza)
 	if tipo == "polvo":
 		_particulas(pos, Color(0.78, 0.6, 0.4, 0.75), int(4 + 8 * fuerza), 18.0 + 34.0 * fuerza, -22.0, 0.45, 1.6, false)
 		return
@@ -110,7 +113,6 @@ func efecto(pos: Vector2, tipo: String, fuerza: float) -> void:
 	var tono := Color.WHITE
 	if tipo == "golpe":
 		_particulas(pos, Color(0.85, 0.66, 0.44), int(8 * fuerza), 95.0, 260.0, 0.4, 1.4, false)
-		_particulas(pos, Color(0.62, 0.13, 0.1), int(4 * fuerza), 70.0, 320.0, 0.3, 1.0, false)
 		euforia = minf(1.0, euforia + 0.28 * fuerza)
 	else:
 		tono = Color(0.75, 0.92, 1.0) if tipo == "parada" else Color(1.0, 0.85, 0.6)

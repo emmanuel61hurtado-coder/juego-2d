@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/combate/arena.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/combate/sangre.gd" id="sg"]
 [ext_resource type="Texture2D" path="res://assets/fondos/cielo.png" id="cielo"]
 [ext_resource type="Texture2D" path="res://assets/fondos/arcos.png" id="arcos"]
 [ext_resource type="Texture2D" path="res://assets/fondos/gradas.png" id="gradas"]
@@ -63,6 +64,9 @@ shape = SubResource("izq")
 [node name="Derecha" type="CollisionShape2D" parent="Muros"]
 position = Vector2(910, 200)
 shape = SubResource("der")
+
+[node name="Sangre" type="Node2D" parent="."]
+script = ExtResource("sg")
 
 [node name="Luchadores" type="Node2D" parent="."]
 
