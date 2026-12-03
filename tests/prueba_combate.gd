@@ -104,7 +104,7 @@ func _probar() -> void:
 
 	await _pareja("heroe", "provocator", 48.0)
 	_a.pedir("rapido")
-	while _a._fotograma < 2:
+	while _a._fotograma < 4:
 		await _pasos(1)
 	(_b as Titere).guardia = true
 	await _pasos(14)
