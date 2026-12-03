@@ -45,7 +45,7 @@ func _ready() -> void:
 	aire.custom_minimum_size.y = 16
 	col.add_child(aire)
 	var pelear: Button = Estilo.boton("Arena de los Prisioneros", _pelear)
-	for b in [pelear, Estilo.boton("Controles", _ver_ayuda.bind(true)), Estilo.boton("Salir", get_tree().quit)]:
+	for b in [pelear, Estilo.boton("Tutorial", _ir.bind("res://scenes/tutorial.tscn")), Estilo.boton("Controles", _ver_ayuda.bind(true)), Estilo.boton("Salir", get_tree().quit)]:
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		col.add_child(b)
 	var marca: String = "Victorias %d   ·   Derrotas %d" % [EstadoJuego.victorias, EstadoJuego.derrotas]
@@ -71,7 +71,12 @@ func _process(delta: float) -> void:
 
 
 func _pelear() -> void:
-	get_tree().change_scene_to_file("res://scenes/combate.tscn")
+	# La primera vez se pasa por el entrenamiento.
+	_ir("res://scenes/combate.tscn" if EstadoJuego.tutorial_visto else "res://scenes/tutorial.tscn")
+
+
+func _ir(ruta: String) -> void:
+	get_tree().change_scene_to_file(ruta)
 
 
 func _ver_ayuda(si: bool) -> void:
