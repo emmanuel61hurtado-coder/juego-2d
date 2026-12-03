@@ -657,10 +657,17 @@ def render(po, c, nivel, estela=None):
     capsula(m, (bx - 4.6 * g * abs(ox), by), (bx + 4.6 * g * abs(ox), by), 1.9, 1.9, c.get("cinto", BRONCE),
             lambda t, nx, ny: .16 if abs(t - .62) < .12 else (-.1 if int(t * 10) % 3 == 0 else 0))
     lz.grupo(m)
-    if c.get("galerus"):
+    # Sin escudo de mano, el «escudo» de la tienda es la protección del hombro de atrás:
+    # el galerus del retiarius crece; el dimachaerus gana una hombrera.
+    ne = c.get("t_escudo", 0) if c["escudo"] in ("", "red") else 0
+    if c.get("galerus") or ne:
         m = {}
         s = J["sB"]
-        capsula(m, (s[0] - 1, s[1] - 5), (s[0] + 3, s[1] + 2), 3.2, 3.6, BRONCE, lambda t, nx, ny: .12 if t < .2 else 0)
+        k = 1 + .22 * ne
+        capsula(m, (s[0] - 1, s[1] - 5 * k), (s[0] + 3, s[1] + 2), 3.2 * k, 3.6 * k, (BRONCE, CUERO, BRONCE, HIERRO)[ne],
+                lambda t, nx, ny: .12 if t < .2 else (.2 if ne >= 3 and int(t * 9) % 2 else 0))
+        if ne >= 2:
+            capsula(m, (s[0] - 1, s[1] - 5 * k - 1), (s[0] + 3.5, s[1] - 5 * k + 1), 1.1, 1.1, ORO if ne >= 3 else BRONCE)
         lz.grupo(m)
     dib_cabeza(lz, J, c)
     if c.get("escudo_delante"):
@@ -731,7 +738,7 @@ LUCHADORES += [dict(_H, id="heroe_galea", casco="tracio", casco_color=BRONCE, cr
 def capas_equipo(c, an, filas, f0):
     from PIL import ImageChops
     piezas = [(t, n) for t in ("arma", "armadura", "escudo") for n in (1, 2, 3)
-              if not (t == "escudo" and c["escudo"] in ("", "red"))]
+]
     capas = {p: Image.new("RGBA", (W * SS * COLS, H * SS * f0), (0, 0, 0, 0)) for p in piezas}
     vacio = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
     for nom, (poses, fps, bucle, act) in an.items():
