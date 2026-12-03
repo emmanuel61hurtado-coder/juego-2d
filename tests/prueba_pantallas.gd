@@ -37,6 +37,8 @@ func _ready() -> void:
 	var c: Node = get_child(0).get_child(0)
 	_asegurar(c.jugador.id == "retiarius" and c.rival.id == "murmillo", "la Corona usa al gladiador elegido")
 	_asegurar(c.rival.datos["vida"] > Datos.LUCHADORES["murmillo"]["vida"], "la Corona endurece a los rivales")
+	while not c._peleando:     # el premio solo se paga con el combate en marcha
+		await get_tree().process_frame
 	c.rival.vida = 1.0
 	c.rival.recibir(c.jugador, Datos.ATAQUES["fuerte"], c.rival.global_position)
 	await get_tree().create_timer(0.5).timeout
