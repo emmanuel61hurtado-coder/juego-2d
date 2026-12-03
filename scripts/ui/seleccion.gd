@@ -63,9 +63,7 @@ func _ficha(rotulo: String, id: String, cambiar: Callable, mio: bool) -> VBoxCon
 	var c := VBoxContainer.new()
 	c.add_theme_constant_override("separation", 2)
 	c.add_child(Estilo.etiqueta(rotulo, 9, Estilo.TENUE))
-	var foto: TextureRect = Estilo.retrato(id, 56 if modo == "tienda" else 96)
-	if mio:
-		foto.material = Datos.material_equipo(id, EstadoJuego.equipo(id))
+	var foto: TextureRect = Estilo.retrato(id, 56 if modo == "tienda" else 96, EstadoJuego.equipo(id) if mio else {})
 	c.add_child(foto)
 	var d: Dictionary = Datos.LUCHADORES[id]
 	c.add_child(Estilo.etiqueta(d["nombre"], 13, Estilo.CLARO))
