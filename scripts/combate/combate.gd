@@ -78,6 +78,7 @@ func _al_morir(quien: Luchador) -> void:
 	if not _peleando:
 		return
 	_peleando = false
+	arena.sangre.charco(quien.global_position)
 	var gana: bool = quien == rival
 	var otro: Luchador = jugador if gana else rival
 	jugador.activo = false
