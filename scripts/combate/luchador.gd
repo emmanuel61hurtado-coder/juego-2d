@@ -10,8 +10,6 @@ signal sonido(nombre: String)
 
 enum Estado { LIBRE, ATAQUE, ESQUIVA, BLOQUEO, GOLPEADO, ATURDIDO, MUERTO, FIN }
 
-const CELDA := Vector2(144, 104)
-const ORIGEN := Vector2(64, 96)
 const GRAVEDAD: float = 980.0
 const SALTO: float = -345.0
 const MARGEN_PARADA: float = 0.15
@@ -69,8 +67,10 @@ func _ready() -> void:
 	for n in 3:
 		_texturas.append(load("res://assets/sprites/%s_%d.png" % [id, n]))
 	_sprite.texture = _texturas[0]
-	_sprite.hframes = int(_texturas[0].get_width() / CELDA.x)
-	_sprite.vframes = int(_texturas[0].get_height() / CELDA.y)
+	var hoja: Dictionary = Datos.hoja()
+	_sprite.hframes = int(hoja["columnas"])
+	_sprite.vframes = int(_texturas[0].get_height() / float(hoja["celda"][1]))
+	_sprite.scale = Vector2.ONE / float(hoja["escala"])
 	_poner_anim("reposo")
 	_actualizar_vista()
 
@@ -468,7 +468,7 @@ func _avanzar_anim(delta: float) -> void:
 	_anim_t += delta * float(a["fps"])
 	var n: int = int(a["n"])
 	_fotograma = int(_anim_t) % n if a["bucle"] else mini(int(_anim_t), n - 1)
-	if _anim == "correr" and _fotograma % 4 == 1 and _paso_antes != _fotograma:
+	if _anim == "correr" and _fotograma % 8 == 1 and _paso_antes != _fotograma:
 		sonido.emit("paso")
 		impacto.emit(global_position, "polvo", 0.25)
 	if _anim == ataque and ataque != "" and _paso_antes != _fotograma:
@@ -485,9 +485,12 @@ func _anim_terminada() -> bool:
 func _actualizar_vista() -> void:
 	var r: float = vida / float(datos["vida"])
 	_sprite.texture = _texturas[0 if r > 0.66 else (1 if r > 0.33 else 2)]
-	_sprite.frame_coords = Vector2i(_fotograma, int(_info[_anim]["fila"]))
+	var cols: int = _sprite.hframes
+	_sprite.frame_coords = Vector2i(_fotograma % cols, int(_info[_anim]["fila"]) + _fotograma / cols)
 	_sprite.flip_h = mirando < 0
-	_sprite.offset = Vector2(-ORIGEN.x if mirando > 0 else ORIGEN.x - CELDA.x, -ORIGEN.y)
+	var h: Dictionary = Datos.hoja()
+	var ox: float = h["origen"][0]
+	_sprite.offset = Vector2(-ox if mirando > 0 else ox - float(h["celda"][0]), -float(h["origen"][1]))
 	queue_redraw()
 
 
