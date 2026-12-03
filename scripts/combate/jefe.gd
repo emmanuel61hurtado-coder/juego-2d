@@ -6,8 +6,8 @@ extends Rival
 ## Tras cada patrón queda agotado un momento: ahí se le castiga.
 
 const RADIO_ONDA: float = 78.0
-const FOTOGRAMA_AIRE: int = 6
-const FOTOGRAMA_CAIDA: int = 10
+const FOTOGRAMA_AIRE: int = 12
+const FOTOGRAMA_CAIDA: int = 20
 
 var fase: int = 1
 var _t_patron: float = 3.0
