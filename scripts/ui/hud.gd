@@ -112,6 +112,19 @@ func anunciar(titulo: String, sub: String, dur: float) -> void:
 	_sub.text = ""
 
 
+## Aviso flotante del premio cobrado.
+func premio(cuanto: int) -> void:
+	var l: Label = Estilo.etiqueta("+%d denarios" % cuanto, 16, Estilo.ORO)
+	l.set_anchors_preset(Control.PRESET_CENTER)
+	l.position = Vector2(320 - 60, 120)
+	l.size = Vector2(120, 20)
+	add_child(l)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(l, "position:y", 90.0, 1.4)
+	tw.tween_property(l, "modulate:a", 0.0, 1.4).set_delay(0.6)
+	tw.chain().tween_callback(l.queue_free)
+
+
 func fundir(oscuro: bool) -> void:
 	var tw := create_tween()
 	tw.tween_property(_velo, "color:a", 1.0 if oscuro else 0.0, 0.35)
@@ -156,6 +169,8 @@ func mostrar_resultado(gano: bool, d: Dictionary) -> void:
 	var t: String = EstadoJuego.formato(d["tiempo"])
 	if d["record"]:
 		t += "   ¡MEJOR MARCA!"
+	col.add_child(Estilo.etiqueta(d["titulo"], 10, Estilo.TENUE))
+	col.add_child(Estilo.etiqueta("+%d denarios   ·   bolsa %d" % [d["ganado"], EstadoJuego.monedas], 14, Estilo.ORO))
 	col.add_child(Estilo.etiqueta("Tiempo  %s\nRivales vencidos  %d\nGolpes acertados  %d\nParadas perfectas  %d" % [t, d["rivales"], d["golpes"], d["paradas"]], 12))
 	var b: Button = Estilo.boton("Pelear otra vez", _ir.bind("res://scenes/combate.tscn"))
 	col.add_child(b)
