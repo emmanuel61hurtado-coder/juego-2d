@@ -43,7 +43,8 @@ const MODOS: Dictionary = {
 	"libertad": {"nombre": "Campeonato por la Libertad", "paga": 1.0, "dureza": 1.0,
 		"rivales": ["provocator", "retiarius", "murmillo", "dimachaerus"]},
 	"corona": {"nombre": "Campeonato por la Corona", "paga": 2.0, "dureza": 1.35, "noche": true,
-		"rivales": ["murmillo", "retiarius", "provocator", "dimachaerus"]},
+		"rivales": ["murmillo", "retiarius", "provocator", "dimachaerus"],
+		"equipo_rival": {"arma": 2, "armadura": 2, "escudo": 2}},
 }
 
 ## Denarios por vencer a cada clase.
@@ -56,23 +57,40 @@ const MEJORA_PRECIO: int = 70      # el nivel n cuesta 70 * n
 ## parada alarga el margen de la parada perfecta (segundos).
 const TIENDA: Dictionary = {
 	"arma": [
-		{"nombre": "Hoja de hierro templado", "precio": 120, "bono": {"fuerza": 0.10}},
-		{"nombre": "Hoja de acero nórico", "precio": 260, "bono": {"fuerza": 0.14}},
-		{"nombre": "Hoja de maestro herrero", "precio": 480, "bono": {"fuerza": 0.18}},
+		{"nombre": "Hoja de hierro templado", "precio": 120, "bono": {"fuerza": 0.10}, "tinte": Color(0.62, 0.64, 0.7, 0.85)},
+		{"nombre": "Hoja de acero nórico", "precio": 260, "bono": {"fuerza": 0.14}, "tinte": Color(0.7, 0.85, 1.0, 0.9)},
+		{"nombre": "Hoja de maestro herrero", "precio": 480, "bono": {"fuerza": 0.18}, "tinte": Color(1.0, 0.78, 0.35, 0.9)},
 	],
 	"armadura": [
-		{"nombre": "Correas de cuero curtido", "precio": 100, "bono": {"defensa": 0.08}},
-		{"nombre": "Manica y grebas de bronce", "precio": 240, "bono": {"defensa": 0.10, "vida": 0.05}},
-		{"nombre": "Protecciones de escamas", "precio": 450, "bono": {"defensa": 0.12, "vida": 0.08}},
+		{"nombre": "Correas de cuero curtido", "precio": 100, "bono": {"defensa": 0.08}, "tinte": Color(0.55, 0.36, 0.22, 0.8)},
+		{"nombre": "Manica y grebas de bronce", "precio": 240, "bono": {"defensa": 0.10, "vida": 0.05}, "tinte": Color(0.95, 0.68, 0.3, 0.85)},
+		{"nombre": "Protecciones de escamas", "precio": 450, "bono": {"defensa": 0.12, "vida": 0.08}, "tinte": Color(0.78, 0.82, 0.9, 0.85)},
 	],
 	"escudo": [
-		{"nombre": "Refuerzo de cuero", "precio": 90, "bono": {"parada": 0.03, "defensa": 0.03}},
-		{"nombre": "Umbo de bronce", "precio": 210, "bono": {"parada": 0.04, "defensa": 0.04}},
-		{"nombre": "Roble con canto de hierro", "precio": 400, "bono": {"parada": 0.05, "defensa": 0.05}},
+		{"nombre": "Refuerzo de cuero", "precio": 90, "bono": {"parada": 0.03, "defensa": 0.03}, "tinte": Color(0.58, 0.38, 0.24, 0.95)},
+		{"nombre": "Umbo de bronce", "precio": 210, "bono": {"parada": 0.04, "defensa": 0.04}, "tinte": Color(0.95, 0.7, 0.32, 0.95)},
+		{"nombre": "Roble con canto de hierro", "precio": 400, "bono": {"parada": 0.05, "defensa": 0.05}, "tinte": Color(0.42, 0.3, 0.22, 0.95)},
 	],
 }
 
 static var _anims: Dictionary = {}
+static var _sombreador: Shader = preload("res://assets/equipo.gdshader")
+
+
+## Material que viste a un gladiador con su equipo; null si no lleva nada comprado.
+## equipo: {"arma": nivel, "armadura": nivel, "escudo": nivel}
+static func material_equipo(id: String, equipo: Dictionary) -> ShaderMaterial:
+	if equipo.values().all(func(n: int) -> bool: return n <= 0):
+		return null
+	var m := ShaderMaterial.new()
+	m.shader = _sombreador
+	m.set_shader_parameter("mascara", load("res://assets/sprites/%s_mascara.png" % id))
+	for que in TIENDA:
+		var n: int = equipo.get(que, 0)
+		if n > 0:
+			m.set_shader_parameter(que, TIENDA[que][n - 1]["tinte"])
+	m.set_shader_parameter("brillo", 1.0 if equipo.get("arma", 0) >= 3 else 0.0)
+	return m
 
 
 static func anims(id: String) -> Dictionary:
