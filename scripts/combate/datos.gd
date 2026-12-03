@@ -77,6 +77,16 @@ static var _anims: Dictionary = {}
 static var _sombreador: Shader = preload("res://assets/equipo.gdshader")
 
 
+## Capas con la forma de cada pieza comprada (más ancha, más grande, más ornamentada).
+static func capas_equipo(id: String, equipo: Dictionary) -> Array[String]:
+	var rutas: Array[String] = []
+	for que in ["armadura", "escudo", "arma"]:
+		var ruta: String = "res://assets/sprites/%s_%s%d.png" % [id, que, equipo.get(que, 0)]
+		if equipo.get(que, 0) > 0 and ResourceLoader.exists(ruta):
+			rutas.append(ruta)
+	return rutas
+
+
 ## Material que viste a un gladiador con su equipo; null si no lleva nada comprado.
 ## equipo: {"arma": nivel, "armadura": nivel, "escudo": nivel}
 static func material_equipo(id: String, equipo: Dictionary) -> ShaderMaterial:
