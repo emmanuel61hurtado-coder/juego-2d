@@ -9,6 +9,9 @@ import json, math, os, random, sys
 from PIL import Image
 
 W, H, OX, SUELO = 144, 104, 64, 96
+SS = 2     # píxeles por unidad: el detalle se dibuja al doble
+FR = 2     # fotogramas por cada fotograma clave original
+COLS = 20  # columnas por fila en la hoja (texturas de hasta 5760 px)
 SAL = os.path.join(os.path.dirname(__file__), "..", "assets", "sprites")
 NEGRO = (20, 12, 14)
 
@@ -34,6 +37,7 @@ VERDE = rampa("141c14", "28382a", "445a3c", "6c8450", "a0b070")
 CUERO = rampa("22120e", "40221a", "643828", "8c5438", "b47c54")
 LINO = rampa("4c4034", "7c6c54", "ac9a78", "d4c49c", "f4ead0")
 PELO = rampa("120a0a", "20120e", "342018", "4c3020", "684630")
+SANGRE = rampa("1e0204", "3e060a", "6a0c10", "961618", "c42a26")
 MADERA = rampa("28140c", "482814", "6e4220", "96602e", "be8848")
 
 
@@ -47,8 +51,12 @@ def direc(a):
 
 
 def tono(r, v):
-    """v en 0..1 -> color de la rampa."""
-    return r[max(0, min(len(r) - 1, int(v * len(r))))]
+    """v en 0..1 -> color mezclado entre los tonos de la rampa (sombreado suave)."""
+    x = max(0.0, min(.999, v)) * (len(r) - 1)
+    i = int(x)
+    k = x - i
+    a, b = r[i], r[min(i + 1, len(r) - 1)]
+    return tuple(int(a[j] + (b[j] - a[j]) * k) for j in range(3))
 
 
 class Lienzo:
@@ -71,9 +79,9 @@ def capsula(m, a, b, ra, rb, ramp, patron=None, plano=0.0):
     y0, y1 = int(min(a[1] - ra, b[1] - rb)) - 1, int(max(a[1] + ra, b[1] + rb)) + 2
     vx, vy = b[0] - a[0], b[1] - a[1]
     L2 = vx * vx + vy * vy or 1e-6
-    for y in range(y0, y1):
-        for x in range(x0, x1):
-            px, py = x + .5 - a[0], y + .5 - a[1]
+    for y in range(y0 * SS, y1 * SS):
+        for x in range(x0 * SS, x1 * SS):
+            px, py = (x + .5) / SS - a[0], (y + .5) / SS - a[1]
             t = max(0, min(1, (px * vx + py * vy) / L2))
             r = lerp(ra, rb, t)
             dx, dy = px - vx * t, py - vy * t
@@ -95,16 +103,16 @@ def capsula(m, a, b, ra, rb, ramp, patron=None, plano=0.0):
 
 def poligono(m, pts, color_fn):
     ys = [p[1] for p in pts]
-    for y in range(int(min(ys)) - 1, int(max(ys)) + 2):
-        yc, xs = y + .5, []
+    for y in range((int(min(ys)) - 1) * SS, (int(max(ys)) + 2) * SS):
+        yc, xs = (y + .5) / SS, []
         for i in range(len(pts)):
             (ax, ay), (bx, by) = pts[i], pts[(i + 1) % len(pts)]
             if (ay <= yc) != (by <= yc):
                 xs.append(ax + (yc - ay) * (bx - ax) / (by - ay))
         xs.sort()
         for i in range(0, len(xs) - 1, 2):
-            for x in range(int(math.ceil(xs[i] - .5)), int(math.floor(xs[i + 1] - .5)) + 1):
-                m[(x, y)] = color_fn(x + .5, y + .5)
+            for x in range(int(math.ceil(xs[i] * SS - .5)), int(math.floor(xs[i + 1] * SS - .5)) + 1):
+                m[(x, y)] = color_fn((x + .5) / SS, yc)
 
 
 BASE = dict(px=0, py=0, T=8, H=4, FA1=-25, FA2=62, BA1=38, BA2=88, FL1=-12, FL2=-30,
@@ -122,8 +130,8 @@ def mezcla(a, b, t):
 
 
 def claves(n, *ks):
-    """ks: (fotograma, pose). Interpola con arranque y frenado suaves."""
-    out = []
+    """ks: (fotograma, pose). Interpola con arranque y frenado suaves; FR fotogramas por clave."""
+    n, ks, out = n * FR, [(f * FR, p) for f, p in ks], []
     for f in range(n):
         prev, sig = ks[0], ks[-1]
         for i in range(len(ks) - 1):
@@ -136,7 +144,7 @@ def claves(n, *ks):
 
 
 def correr(n, amp, lean):
-    r = []
+    n, r = n * FR, []
     for f in range(n):
         ph = 2 * math.pi * f / n
         def pierna(p):
@@ -322,9 +330,9 @@ def dib_escudo(lz, J, c):
     m = {}
 
     def zona(hw, hh, fn):
-        for yy in range(int(y - hh - hw) - 2, int(y + hh + hw) + 3):
-            for xx in range(int(x - hh - hw) - 2, int(x + hh + hw) + 4):
-                dx, dy = xx + .5 - x - 2, yy + .5 - y
+        for yy in range((int(y - hh - hw) - 2) * SS, (int(y + hh + hw) + 3) * SS):
+            for xx in range((int(x - hh - hw) - 2) * SS, (int(x + hh + hw) + 4) * SS):
+                dx, dy = (xx + .5) / SS - x - 2, (yy + .5) / SS - y
                 u, v = dx * cs + dy * sn, -dx * sn + dy * cs
                 q = fn(u / hw, v / hh)
                 if q:
@@ -371,7 +379,8 @@ def dib_escudo(lz, J, c):
             for j in range(0, 15):
                 if (i + j) % 3 == 0 or (i - j) % 3 == 0:
                     if abs(i) <= 1 + j * .28:
-                        m[(int(x + i), int(y + j))] = tono(LINO, .35 + .3 * (j % 2))
+                        for o in range(SS):
+                            m[(int((x + i) * SS) + o, int((y + j) * SS))] = tono(LINO, .35 + .3 * (j % 2))
     lz.grupo(m)
 
 
@@ -383,9 +392,9 @@ def dib_cabeza(lz, J, c):
     m = {}
 
     def zona(fn, R=13):
-        for yy in range(int(cy - R), int(cy + R) + 1):
-            for xx in range(int(cx - R), int(cx + R) + 1):
-                dx, dy = (xx + .5 - cx) / esc, (yy + .5 - cy) / esc
+        for yy in range(int(cy - R) * SS, (int(cy + R) + 1) * SS):
+            for xx in range(int(cx - R) * SS, (int(cx + R) + 1) * SS):
+                dx, dy = ((xx + .5) / SS - cx) / esc, ((yy + .5) / SS - cy) / esc
                 u, v = dx * math.cos(r) + dy * math.sin(r), -dx * math.sin(r) + dy * math.cos(r)
                 q = fn(u, v)
                 if q:
@@ -477,7 +486,9 @@ def render(po, c, nivel, estela=None):
     rnd = random.Random(len(c["id"]) * 7 + 3)
     marcas = {}
     for z in ("torso", "brazo", "pierna"):
-        marcas[z] = [(rnd.uniform(.12, .85), rnd.uniform(-.6, .6), rnd.choice((-1, 1))) for _ in range(nivel * (4 if z == "torso" else 2))]
+        marcas[z] = [(rnd.uniform(.12, .85), rnd.uniform(-.6, .6), rnd.choice((-1, 1))) for _ in range(nivel * (5 if z == "torso" else 3))]
+
+    caida = {"torso": 1, "brazo": -1, "pierna": -1}
 
     def con_marcas(zona, base_fn=None):
         ms = marcas[zona]
@@ -486,12 +497,20 @@ def render(po, c, nivel, estela=None):
             lado = nx if abs(nx) > abs(ny) else ny
             q = base_fn(t, nx, ny) if base_fn else None
             for mt, ml, sg in ms:
-                if abs((t - mt) + sg * (lado - ml) * .16) < .05 and abs(lado - ml) < .42:
+                corte = abs((t - mt) + sg * (lado - ml) * .16)
+                if corte < .075 and abs(lado - ml) < .5:
                     if q is None or not isinstance(q, tuple):
-                        return (ROJO, -.05) if nivel > 1 and mt > .4 else (piel, -.30)
+                        return (SANGRE, .85 - corte * 7) if corte < .035 else (SANGRE, .4)
                     return q[0], q[1] - .28   # desgaste sobre la armadura
-            if nivel and (math.sin(t * 23 + lado * 9) + math.sin(t * 11 - lado * 17)) > 1.45 - nivel * .25:
+                # la sangre escurre desde la herida hacia abajo
+                gota = (mt - t) * caida[zona]
+                if 0 < gota < .14 + .16 * nivel and abs(lado - ml - .06 * math.sin(gota * 30)) < .07 + .03 * nivel:
+                    return (SANGRE, .7 - gota * 1.4)
+            ruido = math.sin(t * 23 + lado * 9) + math.sin(t * 11 - lado * 17)
+            if nivel and ruido > 1.45 - nivel * .25:
                 return (q[0], q[1] - .18) if isinstance(q, tuple) else (CUERO, .06)
+            if nivel > 1 and q is None and ruido < -1.5:
+                return (SANGRE, .2)       # sangre seca y polvo pegado
             return q
         return fn
 
@@ -574,9 +593,9 @@ def render(po, c, nivel, estela=None):
         capsula(m, (lx, ly - 2), (lx, ly + 2), 4.6, 4.4, peto, lambda t, nx, ny: .16 if nx * nx + ny * ny > .7 else (-.1 if abs(nx) + abs(ny) < .4 else 0))
     if c.get("correa"):
         a, b = (pe[0] - 5, pe[1] - 3), (pel[0] + 4, pel[1] - 5)
-        for i in range(26):
-            q = (int(lerp(a[0], b[0], i / 25)), int(lerp(a[1], b[1], i / 25)))
-            for o in (0, 1):
+        for i in range(26 * SS):
+            q = (int(lerp(a[0], b[0], i / (26 * SS - 1)) * SS), int(lerp(a[1], b[1], i / (26 * SS - 1)) * SS))
+            for o in range(SS + 1):
                 if (q[0] + o, q[1]) in m:
                     m[(q[0] + o, q[1])] = tono(CUERO, .62 if o == 0 else .35)
     lz.grupo(m)
@@ -602,14 +621,14 @@ def render(po, c, nivel, estela=None):
         capsula(m, (s[0] - 1, s[1] - 1.4), (s[0] + 1, s[1] - .6), 3.9 * g, 3.8 * g, c["hombrera"], lambda t, nx, ny: .14 if ny > .55 else 0)
         lz.grupo(m)
 
-    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    im = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
     px = im.load()
     if estela:
         for (x, y), al in estela.items():
-            if 0 <= x < W and 0 <= y < H:
+            if 0 <= x < W * SS and 0 <= y < H * SS:
                 px[x, y] = (255, 238, 196, al)
     for (x, y), col in lz.p.items():
-        if 0 <= x < W and 0 <= y < H:
+        if 0 <= x < W * SS and 0 <= y < H * SS:
             px[x, y] = col + (255,)
     return im, J
 
@@ -621,10 +640,10 @@ def hacer_estela(a, b, c):
         J = esqueleto(mezcla(a, b, i / n), c)
         for m0, m1 in (("a0", "a1"), ("b0", "b1"))[:2 if c.get("doble") else 1]:
             (x0, y0), (x1, y1) = J[m0], J[m1]
-            for s in range(0, 26):
-                t = .45 + .55 * s / 25
+            for s in range(0, 26 * SS):
+                t = .45 + .55 * s / (26 * SS - 1)
                 al = int(30 + 175 * (i / n) ** 1.6 * (t ** 2))
-                q = (int(lerp(x0, x1, t)), int(lerp(y0, y1, t)))
+                q = (int(lerp(x0, x1, t) * SS), int(lerp(y0, y1, t) * SS))
                 e[q] = max(e.get(q, 0), al)
     return e
 
@@ -643,27 +662,40 @@ LUCHADORES = [
          correa=1, grosor=1.18, esc=1.12, cinto=ORO),
 ]
 
+# Aspectos del protagonista según su equipo (se comparten las animaciones).
+_H = LUCHADORES[0]
+LUCHADORES += [dict(_H, id="heroe_galea", casco="tracio", casco_color=BRONCE, cresta=ROJO),
+               dict(_H, id="heroe_manica", manica=BRONCE),
+               dict(_H, id="heroe_galea_manica", casco="tracio", casco_color=BRONCE, cresta=ROJO, manica=BRONCE)]
+
 
 def main():
     os.makedirs(SAL, exist_ok=True)
-    meta = {"celda": [W, H], "origen": [OX, SUELO], "luchadores": {}}
+    meta = {"luchadores": {}}
     ruta = os.path.join(SAL, "anims.json")
     if os.path.exists(ruta):
         meta = json.load(open(ruta, encoding="utf-8"))
+    meta.update({"celda": [W * SS, H * SS], "origen": [OX * SS, SUELO * SS], "escala": SS, "columnas": COLS})
     for c in LUCHADORES:
         if len(sys.argv) > 1 and c["id"] not in sys.argv[1:]:
             continue
         an = anims(c["arma"] == "tridente", c["escudo"] == "scutum", bool(c.get("doble")))
-        ncol = max(len(v[0]) for v in an.values())
+        filas, f0 = {}, 0
+        for nom, v in an.items():
+            filas[nom] = f0
+            f0 += (len(v[0]) + COLS - 1) // COLS
         info = {}
         for nivel in range(3):
-            hoja = Image.new("RGBA", (W * ncol, H * len(an)), (0, 0, 0, 0))
-            for fila, (nom, (poses, fps, bucle, act)) in enumerate(an.items()):
+            hoja = Image.new("RGBA", (W * SS * COLS, H * SS * f0), (0, 0, 0, 0))
+            for nom, (poses, fps, bucle, act) in an.items():
+                fila = filas[nom]
+                act = (act[0] * FR, act[1] * FR) if act else None
+                fps *= FR
                 segs, segs2 = [], []
                 for i, po in enumerate(poses):
                     est = hacer_estela(poses[i - 1], po, c) if act and act[0] <= i <= act[1] and i > 0 else None
                     im, J = render(po, c, nivel, est)
-                    hoja.paste(im, (i * W, fila * H))
+                    hoja.paste(im, ((i % COLS) * W * SS, (fila + i // COLS) * H * SS))
                     segs.append([round(v, 1) for v in (J["a0"][0] - OX, J["a0"][1] - SUELO, J["a1"][0] - OX, J["a1"][1] - SUELO)])
                     segs2.append([round(v, 1) for v in (J["b0"][0] - OX, J["b0"][1] - SUELO, J["b1"][0] - OX, J["b1"][1] - SUELO)])
                 info[nom] = {"fila": fila, "n": len(poses), "fps": fps, "bucle": bool(bucle), "arma": segs if act else []}
