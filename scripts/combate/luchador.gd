@@ -392,17 +392,15 @@ func _recibir_bloqueando(quien: Luchador, d: Dictionary, dano: float, punto: Vec
 		impacto.emit(punto, "parada", 1.4)
 		sonido.emit("parada")
 		return
-	resistencia -= dano * 1.5 * d["rompe"]
-	_sin_regen = 0.8
 	vida = maxf(1.0, vida - dano * 0.1)
 	_congelado = 0.05
 	quien._congelado = 0.05
 	velocity.x = hacia * d["empuje"] * 0.6
 	impacto.emit(punto, "bloqueo", 1.0)
 	sonido.emit("bloqueo")
-	if resistencia <= 0.0:
-		resistencia = 0.0
-		aturdir(1.2, hacia)
+	# Bloquear no cansa; solo un golpe que rompe guardias la abre un momento.
+	if d["rompe"] >= 2.0:
+		aturdir(0.7, hacia)
 	else:
 		_poner_anim("bloqueo_golpe", true)
 	cambio.emit()
@@ -415,7 +413,7 @@ func aturdir(cuanto: float, hacia: int) -> void:
 	_dur_estado = cuanto
 	velocity.x = hacia * 90.0
 	_cambiar(Estado.ATURDIDO)
-	_poner_anim("aturdido", true)
+	_poner_anim("golpeado", true)
 
 
 func _morir(hacia: int) -> void:
