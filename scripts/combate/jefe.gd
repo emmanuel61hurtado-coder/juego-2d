@@ -106,6 +106,7 @@ func _golpear_onda() -> void:
 func _agotarse() -> void:
 	_t_decision = 0.4
 	aturdir(1.1 if fase == 1 else 0.85, 0)
+	_poner_anim("reposo", true)    # se recupera de pie: es una apertura, no cansancio
 
 
 func _color_base() -> Color:
