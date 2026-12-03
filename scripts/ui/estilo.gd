@@ -65,7 +65,7 @@ static func boton(texto: String, al_pulsar: Callable) -> Button:
 
 
 ## Primer fotograma de reposo de un gladiador, a la altura pedida.
-static func retrato(id: String, alto: float) -> TextureRect:
+static func retrato(id: String, alto: float, equipo: Dictionary = {}) -> TextureRect:
 	var h: Dictionary = Datos.hoja()
 	var a := AtlasTexture.new()
 	a.atlas = load("res://assets/sprites/%s_0.png" % id)
@@ -79,6 +79,18 @@ static func retrato(id: String, alto: float) -> TextureRect:
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.custom_minimum_size = Vector2(alto * 88.0 / 80.0, alto)
 	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	r.material = Datos.material_equipo(id, equipo)
+	for ruta in Datos.capas_equipo(id, equipo):
+		var pieza := AtlasTexture.new()
+		pieza.atlas = load(ruta)
+		pieza.region = a.region
+		var t := TextureRect.new()
+		t.texture = pieza
+		t.expand_mode = r.expand_mode
+		t.stretch_mode = r.stretch_mode
+		t.texture_filter = r.texture_filter
+		t.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.add_child(t)
 	return r
 
 
