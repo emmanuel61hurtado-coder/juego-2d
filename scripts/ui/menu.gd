@@ -2,13 +2,13 @@ extends Control
 ## Menú principal sobre la arena viva.
 
 const ARENA: PackedScene = preload("res://scenes/arena_prisioneros.tscn")
-const CONTROLES: String = """A / D  o  ← →      Moverse
-Espacio  o  W      Saltar
-J      Ataque rápido (hasta 3 seguidos)
-K      Ataque fuerte (rompe guardias)
-L      Bloquear (justo a tiempo: parada)
-Shift      Esquivar rodando
-I      Furia, con la barra llena
+const CONTROLES: String = """← →      Moverse
+↑      Saltar
+Z      Ataque rápido (hasta 3 seguidos)
+X      Ataque fuerte (rompe guardias)
+C      Bloquear, mantener (justo a tiempo: parada)
+Espacio      Esquivar rodando
+V      Furia, con la barra llena
 Esc  o  P      Pausa
 También se puede jugar con mando"""
 
