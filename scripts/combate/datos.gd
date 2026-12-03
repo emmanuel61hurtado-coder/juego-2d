@@ -37,6 +37,41 @@ const LUCHADORES: Dictionary = {
 
 const RIVALES_ARENA: Array[String] = ["provocator", "retiarius", "murmillo", "dimachaerus"]
 
+## Modos de juego. dureza multiplica vida y fuerza de los rivales; paga multiplica el premio.
+const MODOS: Dictionary = {
+	"rapida": {"nombre": "Pelea rápida", "paga": 0.6, "dureza": 1.0},
+	"libertad": {"nombre": "Campeonato por la Libertad", "paga": 1.0, "dureza": 1.0,
+		"rivales": ["provocator", "retiarius", "murmillo", "dimachaerus"]},
+	"corona": {"nombre": "Campeonato por la Corona", "paga": 2.0, "dureza": 1.35, "noche": true,
+		"rivales": ["murmillo", "retiarius", "provocator", "dimachaerus"]},
+}
+
+## Denarios por vencer a cada clase.
+const PREMIO: Dictionary = {"heroe": 45, "provocator": 40, "retiarius": 50, "murmillo": 60, "dimachaerus": 140}
+
+const MEJORA_MAX: int = 5
+const MEJORA_PRECIO: int = 70      # el nivel n cuesta 70 * n
+
+## Tres piezas por tipo, compradas en orden. bono: vida/fuerza multiplican, defensa resta daño,
+## parada alarga el margen de la parada perfecta (segundos).
+const TIENDA: Dictionary = {
+	"arma": [
+		{"nombre": "Hoja de hierro templado", "precio": 120, "bono": {"fuerza": 0.10}},
+		{"nombre": "Hoja de acero nórico", "precio": 260, "bono": {"fuerza": 0.14}},
+		{"nombre": "Hoja de maestro herrero", "precio": 480, "bono": {"fuerza": 0.18}},
+	],
+	"armadura": [
+		{"nombre": "Correas de cuero curtido", "precio": 100, "bono": {"defensa": 0.08}},
+		{"nombre": "Manica y grebas de bronce", "precio": 240, "bono": {"defensa": 0.10, "vida": 0.05}},
+		{"nombre": "Protecciones de escamas", "precio": 450, "bono": {"defensa": 0.12, "vida": 0.08}},
+	],
+	"escudo": [
+		{"nombre": "Refuerzo de cuero", "precio": 90, "bono": {"parada": 0.03, "defensa": 0.03}},
+		{"nombre": "Umbo de bronce", "precio": 210, "bono": {"parada": 0.04, "defensa": 0.04}},
+		{"nombre": "Roble con canto de hierro", "precio": 400, "bono": {"parada": 0.05, "defensa": 0.05}},
+	],
+}
+
 static var _anims: Dictionary = {}
 
 
