@@ -4,7 +4,6 @@ extends CanvasLayer
 var _jugador: Luchador
 var _rival: Luchador
 var _fantasma: Array[float] = [1.0, 1.0]    # vida que baja con retraso
-var _cansancio: float = 0.0
 var _t: float = 0.0
 var _lienzo := Control.new()
 var _velo := ColorRect.new()
@@ -44,13 +43,8 @@ func poner_rival(l: Luchador) -> void:
 	_fantasma[1] = 1.0
 
 
-func avisar_cansancio() -> void:
-	_cansancio = 0.4
-
-
 func _process(delta: float) -> void:
 	_t += delta
-	_cansancio = maxf(0.0, _cansancio - delta)
 	for i in 2:
 		var l: Luchador = _jugador if i == 0 else _rival
 		if is_instance_valid(l):
@@ -84,15 +78,12 @@ func _barras(l: Luchador, i: int, x: float, lado: int) -> void:
 	_relleno(x, 23, 232, 2, lado, r, Color("d8543c").lightened(pulso))
 	if l.datos.get("jefe", false):     # marca del cambio de fase
 		_lienzo.draw_rect(Rect2(x + lado * 118.0 - 1.0, 21, 2, 11), Estilo.ORO)
-	_marco(x, 34, 168, 7, lado)
-	var cansado: bool = i == 0 and _cansancio > 0.0 and int(_t * 16.0) % 2 == 0
-	_relleno(x, 36, 164, 3, lado, l.resistencia / float(l.datos["resistencia"]), Color("e8604a") if cansado else Color("8aa054"))
 	if i == 0:
 		var lleno: bool = l.furia >= 100.0
-		_marco(x, 43, 112, 6, lado)
-		_relleno(x, 45, 108, 2, lado, l.furia / 100.0, Estilo.ORO.lightened(0.4 * absf(sin(_t * 6.0))) if lleno else Color("a8742a"))
+		_marco(x, 35, 112, 6, lado)
+		_relleno(x, 37, 108, 2, lado, l.furia / 100.0, Estilo.ORO.lightened(0.4 * absf(sin(_t * 6.0))) if lleno else Color("a8742a"))
 		if lleno:
-			_lienzo.draw_string(f, Vector2(x + 118, 50), "FURIA [V]", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Estilo.ORO)
+			_lienzo.draw_string(f, Vector2(x + 118, 42), "FURIA [V]", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Estilo.ORO)
 
 
 func _marco(x: float, y: float, w: float, h: float, lado: int) -> void:
