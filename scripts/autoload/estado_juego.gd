@@ -58,7 +58,15 @@ func bonos(id: String) -> Dictionary:
 			var pieza: Dictionary = Datos.TIENDA[que][i]
 			for k in pieza["bono"]:
 				b[k] += pieza["bono"][k]
+	b["equipo"] = equipo(id)
 	return b
+
+
+func equipo(id: String) -> Dictionary:
+	var e: Dictionary = {}
+	for que in EQUIPO:
+		e[que] = nivel(id, que)
+	return e
 
 
 func cobrar(cuanto: int) -> void:
