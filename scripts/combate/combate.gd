@@ -61,7 +61,7 @@ func _nueva_ronda() -> void:
 	var id: String = rivales[ronda]
 	var es_jefe: bool = Datos.LUCHADORES[id].get("jefe", false) and rivales.size() > 1
 	var duro: float = modo["dureza"]
-	rival = _crear(JEFE if Datos.LUCHADORES[id].get("jefe", false) else RIVAL, id, 580.0, {"vida": duro, "fuerza": duro}) as Rival
+	rival = _crear(JEFE if Datos.LUCHADORES[id].get("jefe", false) else RIVAL, id, 580.0, {"vida": duro, "fuerza": duro, "equipo": modo.get("equipo_rival", {})}) as Rival
 	jugador.rival = rival
 	rival.rival = jugador
 	if ronda > 0:
