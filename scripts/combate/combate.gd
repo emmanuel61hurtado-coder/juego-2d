@@ -42,10 +42,7 @@ func _crear(escena: PackedScene, id: String, x: float) -> Luchador:
 
 
 func _sonar(nombre: String) -> void:
-	if nombre == "sin_aire":
-		hud.avisar_cansancio()
-	else:
-		Audio.efecto(nombre)
+	Audio.efecto(nombre)
 
 
 func _nueva_ronda() -> void:
