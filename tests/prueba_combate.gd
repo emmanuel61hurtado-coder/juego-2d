@@ -124,10 +124,10 @@ func _probar() -> void:
 	_asegurar(_b.vida == _b.datos["vida"], "la esquiva tiene un instante invulnerable")
 
 	await _pareja("heroe", "provocator", 48.0)
-	_a.resistencia = 2.0
-	_a.pedir("fuerte")
-	await _pasos(2)
-	_asegurar(_a.estado == Luchador.Estado.LIBRE, "sin resistencia no se ataca")
+	for i in 12:
+		_a.pedir("rapido")
+		await _pasos(10)
+	_asegurar(_a.resistencia == _a.datos["resistencia"], "atacar no cansa")
 
 	await _pareja("heroe", "murmillo", 48.0)
 	_a.furia = 100.0
