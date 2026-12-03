@@ -331,6 +331,28 @@ def dib_arma(lz, J, c, ang="W", mano="mF"):
         L = c["arma_largo"]
         capsula(m, pt(4), pt(L - 4), 2.0, 2.0, ACERO, lambda t, nx, ny: .16 if abs(nx * k - ny * s) < .4 else -.02)
         capsula(m, pt(L - 4), pt(L), 1.9, .4, ACERO, plano=.12)
+    n = c.get("t_arma", 0)
+    if n:
+        L = c["arma_largo"]
+        lujo = ORO if n >= 3 else BRONCE
+        if tipo == "tridente":
+            capsula(m, pt(-20), pt(L - 9), 1.15 + .25 * n, 1.15 + .25 * n, MADERA if n < 3 else CUERO,
+                    lambda t, nx, ny: .14 if int(t * 14) % 3 == 0 else 0)
+            for o in (-4, 0, 4):
+                capsula(m, pt(L - 9, o), pt(L + (2 if o == 0 else 0), o), 1.1 + .2 * n, .6, ACERO, plano=.16)
+            capsula(m, pt(L - 10, -4.5 - .4 * n), pt(L - 10, 4.5 + .4 * n), 1.4 + .3 * n, 1.4 + .3 * n, lujo)
+        else:
+            ancho = (1.7 if tipo == "sica" else 2.0) + .3 * n
+            if tipo == "sica":
+                capsula(m, pt(4), pt(L * .62), ancho, ancho, ACERO, lambda t, nx, ny: .14)
+                capsula(m, pt(L * .62), pt(L, 4.2), ancho - .1, .5, ACERO, lambda t, nx, ny: .2)
+            else:
+                capsula(m, pt(4), pt(L - 4), ancho, ancho, ACERO, lambda t, nx, ny: .16 if abs(nx * k - ny * s) < .4 else -.02)
+                capsula(m, pt(L - 4), pt(L), ancho - .1, .4, ACERO, plano=.14)
+            # canal central (fuller): hierro oscuro, acero claro u oro incrustado
+            capsula(m, pt(6), pt(L * (.58 if tipo == "sica" else .8)), .55, .45, (HIERRO, ACERO, ORO)[n - 1], plano=.05)
+            capsula(m, pt(3, -2.8 - .7 * n), pt(3, 2.8 + .7 * n), 1.3 + .2 * n, 1.3 + .2 * n, lujo)
+            capsula(m, pt(-4), pt(-4.6), 1.7 + .4 * n, 1.7 + .4 * n, lujo)
     lz.grupo(m, tag="arma")
 
 
@@ -339,6 +361,13 @@ def dib_escudo(lz, J, c):
     an = J["S"]
     cs, sn = math.cos(math.radians(an)), math.sin(math.radians(an))
     m = {}
+    ne = c.get("t_escudo", 0)
+    BORDE = (BRONCE, CUERO, BRONCE, HIERRO)[ne]
+    G = 1 + .07 * ne         # crece el escudo
+    gb = .06 * ne            # engrosa el borde
+
+    def remache(a):
+        return ne >= 3 and int(a * 9) % 2 == 0
 
     def zona(hw, hh, fn):
         for yy in range((int(y - hh - hw) - 2) * SS, (int(y + hh + hw) + 3) * SS):
@@ -354,37 +383,37 @@ def dib_escudo(lz, J, c):
             if abs(v) > 1 or abs(u + .25 * v * v) > 1:
                 return None
             uu = u + .25 * v * v
-            if abs(v) > .9 or abs(uu) > .78:
-                return tono(BRONCE, .7 - uu * .3)
-            if uu * uu * 2.2 + v * v * 9 < .75:
+            if abs(v) > .9 - gb or abs(uu) > .78 - gb:
+                return tono(BORDE, (.9 if remache(v) else .7) - uu * .3)
+            if uu * uu * 2.2 + v * v * 9 < .75 + .3 * ne:
                 return tono(BRONCE, .75 - uu * .4 - v * .8)
             if abs(abs(v) - .62) < .06 or (abs(uu - .05) < .16 and abs(v) > .3):
                 return tono(ORO, .62 - uu * .25)
             return tono(tela, .55 - uu * .35 - v * .12)
-        zona(5.6, 16, fn)
+        zona(5.6 * G, 16 * G, fn)
     elif c["escudo"] == "parmula":
         def fn(u, v):
             if max(abs(u), abs(v)) > 1 or abs(u) + abs(v) > 1.75:
                 return None
-            if max(abs(u), abs(v)) > .78:
-                return tono(BRONCE, .7 - u * .2 - v * .25)
+            if max(abs(u), abs(v)) > .78 - gb:
+                return tono(BORDE, (.9 if remache(u + v) else .7) - u * .2 - v * .25)
             if u * u + v * v < .16:
                 return tono(ORO, .8 - u * .5 - v * .5)
             if abs(u) + abs(v) < .72 and abs(u) + abs(v) > .55:
                 return tono(ORO, .5)
             return tono(tela, .56 - u * .25 - v * .2)
-        zona(5.2, 8.6, fn)
+        zona(5.2 * G, 8.6 * G, fn)
     elif c["escudo"] == "redondo":
         def fn(u, v):
             d = math.hypot(u, v)
             if d > 1:
                 return None
-            if d > .82:
-                return tono(BRONCE, .66 - u * .25 - v * .3)
+            if d > .82 - gb:
+                return tono(BORDE, (.9 if remache(math.atan2(v, u)) else .66) - u * .25 - v * .3)
             if d < .34:
                 return tono(BRONCE, .8 - u * .6 - v * .6)
             return tono(tela, .56 - u * .3 - v * .3 + (.12 if int(math.degrees(math.atan2(v, u)) // 45) % 2 else 0))
-        zona(6.6, 9.4, fn)
+        zona(6.6 * G, 9.4 * G, fn)
     elif c["escudo"] == "red":
         for i in range(-4, 5):
             for j in range(0, 15):
@@ -491,6 +520,11 @@ def dib_cabeza(lz, J, c):
 
 
 def render(po, c, nivel, estela=None):
+    na = c.get("t_armadura", 0)
+    if na >= 1:
+        c = dict(c, correa=1, cinto=CUERO if na == 1 else c.get("cinto", BRONCE))
+    if na >= 2:
+        c = dict(c, manica=BRONCE, greba=BRONCE, grebas2=1, hombrera=BRONCE)
     J = esqueleto(po, c)
     lz = Lienzo()
     piel = c["piel"]
@@ -612,6 +646,11 @@ def render(po, c, nivel, estela=None):
                 if (q[0] + o, q[1]) in m:
                     m[(q[0] + o, q[1])] = tono(CUERO, .62 if o == 0 else .35)
     lz.grupo(m)
+    if na >= 3:     # peto de escamas sobre el torso
+        m = {}
+        capsula(m, (pel[0] + tx * 5, pel[1] + ty * 5), (pe[0], pe[1]), 5.6 * g, 7.6 * g, HIERRO,
+                lambda t, nx, ny: (.18 if int((t * 16 + (nx * 3 if int(t * 16) % 2 else 0)) * 1) % 2 == 0 else -.08) - .12 * ny)
+        lz.grupo(m)
     # cinturón (balteus)
     m = {}
     bx, by = pel[0] + tx * 4.5, pel[1] + ty * 4.5
@@ -689,6 +728,29 @@ LUCHADORES += [dict(_H, id="heroe_galea", casco="tracio", casco_color=BRONCE, cr
                dict(_H, id="heroe_galea_manica", casco="tracio", casco_color=BRONCE, cresta=ROJO, manica=BRONCE)]
 
 
+def capas_equipo(c, an, filas, f0):
+    from PIL import ImageChops
+    piezas = [(t, n) for t in ("arma", "armadura", "escudo") for n in (1, 2, 3)
+              if not (t == "escudo" and c["escudo"] in ("", "red"))]
+    capas = {p: Image.new("RGBA", (W * SS * COLS, H * SS * f0), (0, 0, 0, 0)) for p in piezas}
+    vacio = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
+    for nom, (poses, fps, bucle, act) in an.items():
+        act = (act[0] * FR, act[1] * FR) if act else None
+        for i, po in enumerate(poses):
+            est = hacer_estela(poses[i - 1], po, c) if act and act[0] <= i <= act[1] and i > 0 else None
+            base = render(po, c, 0, est)[0]
+            pos = ((i % COLS) * W * SS, (filas[nom] + i // COLS) * H * SS)
+            for tipo, n in piezas:
+                nueva = render(po, dict(c, **{"t_" + tipo: n}), 0, est)[0]
+                # solo lo que la pieza cambia y es visible
+                cambio = ImageChops.difference(base, nueva).convert("L").point(lambda v: 255 if v else 0)
+                cambio = ImageChops.multiply(cambio, nueva.getchannel("A").point(lambda v: 255 if v else 0))
+                capas[(tipo, n)].paste(Image.composite(nueva, vacio, cambio), pos)
+    for (tipo, n), capa in capas.items():
+        capa.save(os.path.join(SAL, "%s_%s%d.png" % (c["id"], tipo, n)))
+    print(c["id"], "capas de equipo", len(capas))
+
+
 def main():
     os.makedirs(SAL, exist_ok=True)
     meta = {"luchadores": {}}
@@ -697,7 +759,7 @@ def main():
         meta = json.load(open(ruta, encoding="utf-8"))
     meta.update({"celda": [W * SS, H * SS], "origen": [OX * SS, SUELO * SS], "escala": SS, "columnas": COLS})
     for c in LUCHADORES:
-        if len(sys.argv) > 1 and c["id"] not in sys.argv[1:]:
+        if len([x for x in sys.argv[1:] if not x.startswith("--")]) and c["id"] not in sys.argv[1:]:
             continue
         an = anims(c["arma"] == "tridente", c["escudo"] == "scutum", bool(c.get("doble")))
         filas, f0 = {}, 0
@@ -705,7 +767,7 @@ def main():
             filas[nom] = f0
             f0 += (len(v[0]) + COLS - 1) // COLS
         info = {}
-        for nivel in range(3):
+        for nivel in range(0 if "--equipo" in sys.argv else 3):
             hoja = Image.new("RGBA", (W * SS * COLS, H * SS * f0), (0, 0, 0, 0))
             mascara = hoja.copy() if nivel == 0 else None
             for nom, (poses, fps, bucle, act) in an.items():
@@ -730,8 +792,11 @@ def main():
             hoja.save(os.path.join(SAL, "%s_%d.png" % (c["id"], nivel)))
             if mascara is not None:
                 mascara.save(os.path.join(SAL, "%s_mascara.png" % c["id"]))
+        if "--equipo" in sys.argv:
+            capas_equipo(c, an, filas, f0)
+            continue
         meta["luchadores"][c["id"]] = info
-        print(c["id"], hoja.size)
+        print(c["id"], "hojas")
     json.dump(meta, open(ruta, "w", encoding="utf-8"), separators=(",", ":"))
 
 
