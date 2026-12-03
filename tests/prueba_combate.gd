@@ -100,7 +100,7 @@ func _probar() -> void:
 	await _pasos(20)
 	_a.pedir("rapido")
 	await _pasos(40)
-	_asegurar(_b.vida > _b.datos["vida"] - 1.5 and _b.resistencia < _b.datos["resistencia"], "bloquear cambia vida por resistencia")
+	_asegurar(_b.vida > _b.datos["vida"] - 1.5 and _b.estado == Luchador.Estado.BLOQUEO, "bloquear sin límite casi no quita vida")
 
 	await _pareja("heroe", "provocator", 48.0)
 	_a.pedir("rapido")
@@ -112,11 +112,10 @@ func _probar() -> void:
 
 	await _pareja("heroe", "provocator", 48.0)
 	(_b as Titere).guardia = true
-	_b.resistencia = 10.0
 	await _pasos(20)
 	_a.pedir("fuerte")
 	await _pasos(45)
-	_asegurar(_b.estado == Luchador.Estado.ATURDIDO, "el ataque fuerte rompe una guardia agotada")
+	_asegurar(_b.estado == Luchador.Estado.ATURDIDO, "el ataque fuerte rompe la guardia")
 
 	await _pareja("heroe", "provocator", 48.0)
 	_b._esquivar()
