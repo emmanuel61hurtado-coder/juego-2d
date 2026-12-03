@@ -63,6 +63,7 @@ func preparar(nuevo_id: String, bonos: Dictionary = {}) -> void:
 	datos["fuerza"] *= bonos.get("fuerza", 1.0)
 	datos["defensa"] = bonos.get("defensa", 0.0)
 	datos["parada"] = MARGEN_PARADA + bonos.get("parada", 0.0)
+	datos["equipo"] = bonos.get("equipo", {})
 	_info = Datos.anims(id)
 	vida = datos["vida"]
 	resistencia = datos["resistencia"]
@@ -76,6 +77,7 @@ func _ready() -> void:
 	_sprite.hframes = int(hoja["columnas"])
 	_sprite.vframes = int(_texturas[0].get_height() / float(hoja["celda"][1]))
 	_sprite.scale = Vector2.ONE / float(hoja["escala"])
+	_sprite.material = Datos.material_equipo(id, datos["equipo"])
 	_poner_anim("reposo")
 	_actualizar_vista()
 
