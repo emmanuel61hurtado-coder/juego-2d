@@ -92,7 +92,7 @@ func _barras(l: Luchador, i: int, x: float, lado: int) -> void:
 		_marco(x, 43, 112, 6, lado)
 		_relleno(x, 45, 108, 2, lado, l.furia / 100.0, Estilo.ORO.lightened(0.4 * absf(sin(_t * 6.0))) if lleno else Color("a8742a"))
 		if lleno:
-			_lienzo.draw_string(f, Vector2(x + 118, 50), "FURIA [I]", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Estilo.ORO)
+			_lienzo.draw_string(f, Vector2(x + 118, 50), "FURIA [V]", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Estilo.ORO)
 
 
 func _marco(x: float, y: float, w: float, h: float, lado: int) -> void:
