@@ -40,8 +40,7 @@ func _decidir(delta: float) -> void:
 		pedir("fuerte")
 		return
 
-	var cansado: bool = resistencia < datos["resistencia"] * 0.22
-	if _t_retirada > 0.0 or cansado:
+	if _t_retirada > 0.0:
 		if dist < ia["alcance"] + 46.0:
 			mov = -hacia
 		return
