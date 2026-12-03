@@ -4,11 +4,11 @@ extends Control
 const ARENA: PackedScene = preload("res://scenes/arena_prisioneros.tscn")
 const CONTROLES: String = """← →      Moverse
 ↑      Saltar
-Z      Ataque rápido (hasta 3 seguidos)
-X      Ataque fuerte (rompe guardias)
-C      Bloquear, mantener (justo a tiempo: parada)
+V      Ataque rápido (hasta 3 seguidos)
+C      Ataque fuerte (rompe guardias)
+X      Bloquear, mantener (justo a tiempo: parada)
 Espacio      Esquivar rodando
-V      Furia, con la barra llena
+Z      Furia, con la barra llena
 Esc  o  P      Pausa
 También se puede jugar con mando"""
 
