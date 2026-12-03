@@ -113,6 +113,8 @@ func _tomar(accion: String) -> bool:
 func _physics_process(delta: float) -> void:
 	_destello = maxf(0.0, _destello - delta)
 	_sprite.self_modulate = Color(2.6, 2.4, 2.2) if _destello > 0.0 else _color_base()
+	for capa in _capas:
+		capa.self_modulate = _sprite.self_modulate
 	if _congelado > 0.0:
 		_congelado -= delta
 		if activo:
