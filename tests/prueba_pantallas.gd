@@ -28,6 +28,11 @@ func _ready() -> void:
 	EstadoJuego.monedas = 1000
 	EstadoJuego.elegido = "retiarius"
 	await _ver("res://scenes/seleccion.tscn", "tienda", {"modo": "tienda"})
+	for k in 4:     # el equipo comprado se ve en el gladiador
+		EstadoJuego.niveles["murmillo"] = {"arma": k, "armadura": k, "escudo": k}
+		EstadoJuego.elegido = "murmillo"
+		await _ver("res://scenes/seleccion.tscn", "equipo_%d" % k, {"modo": "libertad"})
+	EstadoJuego.elegido = "retiarius"
 	await _ver("res://scenes/combate.tscn", "corona_retiarius", {"modo": "corona", "jugador": "retiarius"}, 4.0)
 	var c: Node = get_child(0).get_child(0)
 	_asegurar(c.jugador.id == "retiarius" and c.rival.id == "murmillo", "la Corona usa al gladiador elegido")
