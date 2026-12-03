@@ -64,6 +64,24 @@ static func boton(texto: String, al_pulsar: Callable) -> Button:
 	return b
 
 
+## Primer fotograma de reposo de un gladiador, a la altura pedida.
+static func retrato(id: String, alto: float) -> TextureRect:
+	var h: Dictionary = Datos.hoja()
+	var a := AtlasTexture.new()
+	a.atlas = load("res://assets/sprites/%s_0.png" % id)
+	var celda := Vector2(h["celda"][0], h["celda"][1])
+	var s: float = h["escala"]
+	# Recorta el aire de la celda para que el gladiador llene el retrato.
+	a.region = Rect2(Vector2(32 * s, celda.y * float(Datos.anims(id)["reposo"]["fila"]) + 20 * s), Vector2(88 * s, 80 * s))
+	var r := TextureRect.new()
+	r.texture = a
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(alto * 88.0 / 80.0, alto)
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return r
+
+
 ## Panel centrado con marco doble. Devuelve la columna donde se agregan hijos.
 static func panel(padre: Node) -> VBoxContainer:
 	var centro := CenterContainer.new()
