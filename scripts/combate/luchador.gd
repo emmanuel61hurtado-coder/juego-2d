@@ -55,9 +55,14 @@ var _texturas: Array[Texture2D] = []
 @onready var _sprite: Sprite2D = $Sprite2D
 
 
-func preparar(nuevo_id: String) -> void:
+## bonos: multiplicadores de mejoras, equipo o dificultad (vida, fuerza, defensa, parada).
+func preparar(nuevo_id: String, bonos: Dictionary = {}) -> void:
 	id = nuevo_id
-	datos = Datos.LUCHADORES[id]
+	datos = Datos.LUCHADORES[id].duplicate(true)
+	datos["vida"] = roundf(datos["vida"] * bonos.get("vida", 1.0))
+	datos["fuerza"] *= bonos.get("fuerza", 1.0)
+	datos["defensa"] = bonos.get("defensa", 0.0)
+	datos["parada"] = MARGEN_PARADA + bonos.get("parada", 0.0)
 	_info = Datos.anims(id)
 	vida = datos["vida"]
 	resistencia = datos["resistencia"]
@@ -345,7 +350,7 @@ func _punto_de_contacto(cual: String) -> Vector2:
 func recibir(quien: Luchador, d: Dictionary, punto: Vector2) -> void:
 	if estado == Estado.MUERTO or estado == Estado.FIN or _invulnerable > 0.0:
 		return
-	var dano: float = d["dano"] * quien.datos["fuerza"]
+	var dano: float = d["dano"] * quien.datos["fuerza"] * (1.0 - datos["defensa"])
 	var hacia: int = 1 if global_position.x > quien.global_position.x else -1
 	if estado == Estado.BLOQUEO and mirando == -hacia and not d.get("imparable", false):
 		_recibir_bloqueando(quien, d, dano, punto, hacia)
@@ -383,7 +388,7 @@ func recibir(quien: Luchador, d: Dictionary, punto: Vector2) -> void:
 
 
 func _recibir_bloqueando(quien: Luchador, d: Dictionary, dano: float, punto: Vector2, hacia: int) -> void:
-	if _t_estado <= MARGEN_PARADA:
+	if _t_estado <= datos["parada"]:
 		paradas += 1
 		_sumar_furia(18.0)
 		quien.aturdir(1.0, -hacia)
