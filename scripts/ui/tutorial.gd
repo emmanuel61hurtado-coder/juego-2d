@@ -154,4 +154,6 @@ func _terminar() -> void:
 	_texto.text = "La arena te espera"
 	Audio.efecto("inicio")
 	await get_tree().create_timer(1.6).timeout
-	get_tree().change_scene_to_file("res://scenes/combate.tscn")
+	if EstadoJuego.partida.get("modo", "tienda") == "tienda":
+		EstadoJuego.partida = {"modo": "libertad"}
+	get_tree().change_scene_to_file("res://scenes/seleccion.tscn")
