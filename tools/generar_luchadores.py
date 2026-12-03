@@ -59,18 +59,27 @@ def tono(r, v):
     return tuple(int(a[j] + (b[j] - a[j]) * k) for j in range(3))
 
 
+# Píxeles de metal o cuero del grupo en curso: forman la máscara de armadura.
+METAL = set()
+
+
 class Lienzo:
     def __init__(self):
         self.p = {}
+        self.t = {}     # pieza de cada píxel: arma, armadura, escudo o None
 
-    def grupo(self, mascara, borde=NEGRO):
+    def grupo(self, mascara, borde=NEGRO, tag=None):
         """Pinta un grupo con contorno oscuro de 1 px para separar las piezas."""
         for (x, y) in mascara:
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 q = (x + dx, y + dy)
                 if q not in mascara:
                     self.p[q] = borde
+                    self.t[q] = None
         self.p.update(mascara)
+        for q in mascara:
+            self.t[q] = tag or ("armadura" if q in METAL else None)
+        METAL.clear()
 
 
 def capsula(m, a, b, ra, rb, ramp, patron=None, plano=0.0):
@@ -99,6 +108,8 @@ def capsula(m, a, b, ra, rb, ramp, patron=None, plano=0.0):
                         else:
                             v += q
                 m[(x, y)] = tono(rr, max(0, min(.99, v)))
+                if rr is BRONCE or rr is HIERRO or rr is ORO or rr is CUERO:
+                    METAL.add((x, y))
 
 
 def poligono(m, pts, color_fn):
@@ -320,7 +331,7 @@ def dib_arma(lz, J, c, ang="W", mano="mF"):
         L = c["arma_largo"]
         capsula(m, pt(4), pt(L - 4), 2.0, 2.0, ACERO, lambda t, nx, ny: .16 if abs(nx * k - ny * s) < .4 else -.02)
         capsula(m, pt(L - 4), pt(L), 1.9, .4, ACERO, plano=.12)
-    lz.grupo(m)
+    lz.grupo(m, tag="arma")
 
 
 def dib_escudo(lz, J, c):
@@ -381,7 +392,7 @@ def dib_escudo(lz, J, c):
                     if abs(i) <= 1 + j * .28:
                         for o in range(SS):
                             m[(int((x + i) * SS) + o, int((y + j) * SS))] = tono(LINO, .35 + .3 * (j % 2))
-    lz.grupo(m)
+    lz.grupo(m, tag="escudo")
 
 
 def dib_cabeza(lz, J, c):
@@ -391,7 +402,7 @@ def dib_cabeza(lz, J, c):
     esc = c.get("esc", 1.0)
     m = {}
 
-    def zona(fn, R=13):
+    def zona(fn, R=13, metal=False):
         for yy in range(int(cy - R) * SS, (int(cy + R) + 1) * SS):
             for xx in range(int(cx - R) * SS, (int(cx + R) + 1) * SS):
                 dx, dy = ((xx + .5) / SS - cx) / esc, ((yy + .5) / SS - cy) / esc
@@ -399,6 +410,8 @@ def dib_cabeza(lz, J, c):
                 q = fn(u, v)
                 if q:
                     m[(xx, yy)] = q
+                    if metal:
+                        METAL.add((xx, yy))
     piel, casco = c["piel"], c["casco"]
     luz = lambda u, v: .56 - .05 * u - .06 * v
 
@@ -453,7 +466,7 @@ def dib_cabeza(lz, J, c):
                 if u < -3.4 and -.5 < v < 5 and u > -6.4 + v * .2:
                     return tono(col, .42)
             return None
-        zona(yelmo)
+        zona(yelmo, metal=True)
         if c.get("cresta"):
             cr = c["cresta"]
 
@@ -630,7 +643,14 @@ def render(po, c, nivel, estela=None):
     for (x, y), col in lz.p.items():
         if 0 <= x < W * SS and 0 <= y < H * SS:
             px[x, y] = col + (255,)
-    return im, J
+    # Máscara de piezas: rojo arma, verde armadura, azul escudo.
+    mas = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    pm = mas.load()
+    CANAL = {"arma": (255, 0, 0, 255), "armadura": (0, 255, 0, 255), "escudo": (0, 0, 255, 255)}
+    for q, tg in lz.t.items():
+        if tg and 0 <= q[0] < W * SS and 0 <= q[1] < H * SS:
+            pm[q] = CANAL[tg]
+    return im, J, mas
 
 
 def hacer_estela(a, b, c):
@@ -687,6 +707,7 @@ def main():
         info = {}
         for nivel in range(3):
             hoja = Image.new("RGBA", (W * SS * COLS, H * SS * f0), (0, 0, 0, 0))
+            mascara = hoja.copy() if nivel == 0 else None
             for nom, (poses, fps, bucle, act) in an.items():
                 fila = filas[nom]
                 act = (act[0] * FR, act[1] * FR) if act else None
@@ -694,8 +715,11 @@ def main():
                 segs, segs2 = [], []
                 for i, po in enumerate(poses):
                     est = hacer_estela(poses[i - 1], po, c) if act and act[0] <= i <= act[1] and i > 0 else None
-                    im, J = render(po, c, nivel, est)
-                    hoja.paste(im, ((i % COLS) * W * SS, (fila + i // COLS) * H * SS))
+                    im, J, mas = render(po, c, nivel, est)
+                    pos = ((i % COLS) * W * SS, (fila + i // COLS) * H * SS)
+                    hoja.paste(im, pos)
+                    if mascara is not None:
+                        mascara.paste(mas, pos)
                     segs.append([round(v, 1) for v in (J["a0"][0] - OX, J["a0"][1] - SUELO, J["a1"][0] - OX, J["a1"][1] - SUELO)])
                     segs2.append([round(v, 1) for v in (J["b0"][0] - OX, J["b0"][1] - SUELO, J["b1"][0] - OX, J["b1"][1] - SUELO)])
                 info[nom] = {"fila": fila, "n": len(poses), "fps": fps, "bucle": bool(bucle), "arma": segs if act else []}
@@ -704,6 +728,8 @@ def main():
                 if act:
                     info[nom]["activo"] = list(act)
             hoja.save(os.path.join(SAL, "%s_%d.png" % (c["id"], nivel)))
+            if mascara is not None:
+                mascara.save(os.path.join(SAL, "%s_mascara.png" % c["id"]))
         meta["luchadores"][c["id"]] = info
         print(c["id"], hoja.size)
     json.dump(meta, open(ruta, "w", encoding="utf-8"), separators=(",", ":"))
