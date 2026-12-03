@@ -8,12 +8,12 @@ const RIVAL: PackedScene = preload("res://scenes/rival.tscn")
 const PASOS: Array = [
 	["← →", "Muévete por la arena", "mover"],
 	["↑", "Salta", "saltar"],
-	["Z  Z  Z", "Golpe rápido: púlsalo tres veces seguidas para el combo", "combo"],
-	["X", "Golpe fuerte: lento, pero rompe guardias", "fuerte"],
-	["C", "Mantén C para bloquear el ataque de tu compañero", "bloqueo"],
-	["C", "Cuando levante el arma, pulsa C justo antes del golpe: parada perfecta", "parada"],
+	["V  V  V", "Golpe rápido: púlsalo tres veces seguidas para el combo", "combo"],
+	["C", "Golpe fuerte: lento, pero rompe guardias", "fuerte"],
+	["X", "Mantén X para bloquear el ataque de tu compañero", "bloqueo"],
+	["X", "Cuando levante el arma, pulsa X justo antes del golpe: parada perfecta", "parada"],
 	["Espacio", "Esquiva rodando (apunta con las flechas)", "esquiva"],
-	["V", "Tu barra dorada de furia está llena: suéltala", "furia"],
+	["Z", "Tu barra dorada de furia está llena: suéltala", "furia"],
 ]
 
 var jugador: Jugador
