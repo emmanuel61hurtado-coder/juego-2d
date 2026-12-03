@@ -19,18 +19,18 @@ const ATAQUES: Dictionary = {
 }
 
 const LUCHADORES: Dictionary = {
-	"heroe": {"nombre": "EL DESCONOCIDO", "clase": "Thraex", "vida": 160, "resistencia": 100, "regen": 24.0,
+	"heroe": {"nombre": "EL DESCONOCIDO", "clase": "Thraex", "vida": 225, "resistencia": 100, "regen": 24.0,
 		"velocidad": 155, "fuerza": 1.0, "alto": 50, "firme": false},
-	"provocator": {"nombre": "VARRO", "clase": "Provocator", "vida": 120, "resistencia": 90, "regen": 18.0,
+	"provocator": {"nombre": "VARRO", "clase": "Provocator", "vida": 170, "resistencia": 90, "regen": 18.0,
 		"velocidad": 120, "fuerza": 0.85, "alto": 50, "firme": false,
 		"ia": {"alcance": 52, "agresividad": 0.50, "bloqueo": 0.22, "esquiva": 0.06, "fuerte": 0.18, "combo": 2, "reaccion": 0.20, "retirada": 0.55}},
-	"retiarius": {"nombre": "KALENDIO", "clase": "Retiarius", "vida": 130, "resistencia": 110, "regen": 26.0,
+	"retiarius": {"nombre": "KALENDIO", "clase": "Retiarius", "vida": 180, "resistencia": 110, "regen": 26.0,
 		"velocidad": 150, "fuerza": 0.95, "alto": 49, "firme": false,
 		"ia": {"alcance": 70, "agresividad": 0.58, "bloqueo": 0.05, "esquiva": 0.46, "fuerte": 0.30, "combo": 2, "reaccion": 0.14, "retirada": 0.9}},
-	"murmillo": {"nombre": "CRIXO", "clase": "Murmillo", "vida": 190, "resistencia": 130, "regen": 18.0,
+	"murmillo": {"nombre": "CRIXO", "clase": "Murmillo", "vida": 265, "resistencia": 130, "regen": 18.0,
 		"velocidad": 98, "fuerza": 1.2, "alto": 54, "firme": true,
 		"ia": {"alcance": 54, "agresividad": 0.52, "bloqueo": 0.62, "esquiva": 0.0, "fuerte": 0.42, "combo": 3, "reaccion": 0.13, "retirada": 0.25}},
-	"dimachaerus": {"nombre": "SEXTO FÉRREO", "clase": "Dimachaerus, campeón de los prisioneros", "vida": 250, "resistencia": 140, "regen": 24.0,
+	"dimachaerus": {"nombre": "SEXTO FÉRREO", "clase": "Dimachaerus, campeón de los prisioneros", "vida": 350, "resistencia": 140, "regen": 24.0,
 		"velocidad": 122, "fuerza": 1.0, "alto": 56, "firme": true, "jefe": true,
 		"ia": {"alcance": 56, "agresividad": 0.60, "bloqueo": 0.16, "esquiva": 0.10, "fuerte": 0.22, "combo": 3, "reaccion": 0.15, "retirada": 0.45}},
 }
