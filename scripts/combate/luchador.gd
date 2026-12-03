@@ -200,13 +200,8 @@ func _intentar_accion() -> bool:
 	return false
 
 
-func _gastar(coste: float) -> bool:
-	if resistencia < minf(coste, 6.0):
-		sonido.emit("sin_aire")
-		return false
-	resistencia = maxf(0.0, resistencia - coste)
-	_sin_regen = 0.55
-	cambio.emit()
+## Atacar y esquivar no cansan. La resistencia solo es la guardia: se gasta bloqueando.
+func _gastar(_coste: float) -> bool:
 	return true
 
 
