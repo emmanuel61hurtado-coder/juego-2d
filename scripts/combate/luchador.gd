@@ -51,6 +51,7 @@ var _en_suelo_antes: bool = true
 var _paso_antes: int = -1
 var _destello: float = 0.0
 var _texturas: Array[Texture2D] = []
+var _capas: Array[Sprite2D] = []     # piezas de equipo dibujadas encima
 
 @onready var _sprite: Sprite2D = $Sprite2D
 
@@ -78,6 +79,16 @@ func _ready() -> void:
 	_sprite.vframes = int(_texturas[0].get_height() / float(hoja["celda"][1]))
 	_sprite.scale = Vector2.ONE / float(hoja["escala"])
 	_sprite.material = Datos.material_equipo(id, datos["equipo"])
+	for ruta in Datos.capas_equipo(id, datos["equipo"]):
+		var capa := Sprite2D.new()
+		capa.texture = load(ruta)
+		capa.centered = false
+		capa.hframes = _sprite.hframes
+		capa.vframes = _sprite.vframes
+		capa.scale = _sprite.scale
+		_sprite.add_child(capa)
+		capa.scale = Vector2.ONE      # hereda la escala del cuerpo
+		_capas.append(capa)
 	_poner_anim("reposo")
 	_actualizar_vista()
 
@@ -491,6 +502,10 @@ func _actualizar_vista() -> void:
 	var h: Dictionary = Datos.hoja()
 	var ox: float = h["origen"][0]
 	_sprite.offset = Vector2(-ox if mirando > 0 else ox - float(h["celda"][0]), -float(h["origen"][1]))
+	for capa in _capas:
+		capa.frame_coords = _sprite.frame_coords
+		capa.flip_h = _sprite.flip_h
+		capa.offset = _sprite.offset
 	queue_redraw()
 
 
