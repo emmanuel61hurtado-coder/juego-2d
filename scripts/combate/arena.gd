@@ -85,12 +85,13 @@ func _mover_camara(delta: float) -> void:
 		return
 	var a: float = seguir[0].global_position.x
 	var b: float = seguir[seguir.size() - 1].global_position.x
-	var z: float = clampf(640.0 / (absf(a - b) + 250.0), 1.1, 1.6)
+	# Cerca para lucir a los gladiadores; se abre solo lo justo para que quepan los dos.
+	var z: float = clampf(600.0 / (absf(a - b) + 150.0), 1.5, 2.2)
 	var suave: float = 1.0 - exp(-5.0 * delta)
 	camara.zoom = camara.zoom.lerp(Vector2(z, z), suave)
 	var medio: float = 320.0 / camara.zoom.x
 	var alto: float = 180.0 / camara.zoom.x
-	var meta := Vector2(clampf((a + b) * 0.5, medio + 8.0, 952.0 - medio), minf(246.0, 352.0 - alto))
+	var meta := Vector2(clampf((a + b) * 0.5, medio + 8.0, 952.0 - medio), minf(308.0 - alto * 0.6, 352.0 - alto))
 	camara.position = camara.position.lerp(meta, suave)
 	_temblor = maxf(0.0, _temblor - delta * 18.0)
 	camara.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _temblor
