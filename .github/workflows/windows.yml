@@ -1,0 +1,47 @@
+# Al subir una etiqueta v* (por ejemplo v1.0.0), GitHub exporta el juego para Windows
+# y publica Gladiadores.exe en la sección Releases del repositorio.
+name: Ejecutable de Windows
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    env:
+      GODOT: "4.7.2"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Godot y las plantillas de Windows
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_linux.x86_64.zip"
+          unzip -q "Godot_v${GODOT}-stable_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT}-stable_linux.x86_64" /usr/local/bin/godot
+          wget -q "https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_export_templates.tpz" -O plantillas.zip
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT}.stable"
+          unzip -q -j plantillas.zip "templates/windows_release_x86_64.exe" "templates/windows_debug_x86_64.exe" "templates/version.txt" \
+            -d "$HOME/.local/share/godot/export_templates/${GODOT}.stable"
+          rm plantillas.zip
+
+      - name: Exportar Gladiadores.exe
+        run: |
+          godot --headless --path . --import || true
+          mkdir -p build/windows
+          godot --headless --path . --export-release "Windows" build/windows/Gladiadores.exe
+          test -s build/windows/Gladiadores.exe
+          ls -lh build/windows
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/windows/Gladiadores.exe
+          name: "Gladiadores: El Último Campeón ${{ github.ref_name }}"
+          body: |
+            Descarga **Gladiadores.exe** y ábrelo con doble clic. No necesita instalación.
+            Si Windows muestra «Windows protegió su PC», pulsa **Más información → Ejecutar de todas formas** (el archivo no está firmado).
