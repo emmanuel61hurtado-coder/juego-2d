@@ -6,6 +6,7 @@
 | `web/` | Versión para navegador. |
 | `Abrir en el navegador.bat` | Inicia un servidor en tu equipo y abre el juego en **http://localhost:8080**. |
 | `URL web local.txt` | La dirección local del juego web. |
+| `DOCUMENTACION.md` | Cómo se juega: controles, modos, gladiadores y tienda. |
 
 `Gladiadores.exe` y `web/` no se guardan en Git porque son demasiado grandes (GitHub no admite archivos de más de 100 MB). Se descargan de la última versión publicada:
 
