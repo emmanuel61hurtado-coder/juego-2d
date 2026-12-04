@@ -8,3 +8,5 @@ builds/
 __pycache__/
 Thumbs.db
 build/
+juego/Gladiadores.exe
+juego/web/
