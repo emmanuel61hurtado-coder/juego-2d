@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cac5hwoyjunuw"
-path.s3tc="res://.godot/imported/heroe_escudo2.png-74b71faf942a086642470284d7ee976b.s3tc.ctex"
+path="res://.godot/imported/heroe_escudo2.png-74b71faf942a086642470284d7ee976b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/heroe_escudo2.png"
-dest_files=["res://.godot/imported/heroe_escudo2.png-74b71faf942a086642470284d7ee976b.s3tc.ctex"]
+dest_files=["res://.godot/imported/heroe_escudo2.png-74b71faf942a086642470284d7ee976b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

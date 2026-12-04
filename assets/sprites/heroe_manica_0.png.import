@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dj2rhndp0rwll"
-path.s3tc="res://.godot/imported/heroe_manica_0.png-3fc8c8d628ede76f6f88f319823d5e1c.s3tc.ctex"
+path="res://.godot/imported/heroe_manica_0.png-3fc8c8d628ede76f6f88f319823d5e1c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/heroe_manica_0.png"
-dest_files=["res://.godot/imported/heroe_manica_0.png-3fc8c8d628ede76f6f88f319823d5e1c.s3tc.ctex"]
+dest_files=["res://.godot/imported/heroe_manica_0.png-3fc8c8d628ede76f6f88f319823d5e1c.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

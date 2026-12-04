@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cchjhiv8pf5jd"
-path.s3tc="res://.godot/imported/dimachaerus_armadura3.png-e5473c453c8b7d0d3029e1b3ab64c246.s3tc.ctex"
+path="res://.godot/imported/dimachaerus_armadura3.png-e5473c453c8b7d0d3029e1b3ab64c246.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/dimachaerus_armadura3.png"
-dest_files=["res://.godot/imported/dimachaerus_armadura3.png-e5473c453c8b7d0d3029e1b3ab64c246.s3tc.ctex"]
+dest_files=["res://.godot/imported/dimachaerus_armadura3.png-e5473c453c8b7d0d3029e1b3ab64c246.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://rb8jc0he7bpl"
-path.s3tc="res://.godot/imported/heroe_galea_0.png-251148a1f4263c001f99c654719b92f0.s3tc.ctex"
+path="res://.godot/imported/heroe_galea_0.png-251148a1f4263c001f99c654719b92f0.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/heroe_galea_0.png"
-dest_files=["res://.godot/imported/heroe_galea_0.png-251148a1f4263c001f99c654719b92f0.s3tc.ctex"]
+dest_files=["res://.godot/imported/heroe_galea_0.png-251148a1f4263c001f99c654719b92f0.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

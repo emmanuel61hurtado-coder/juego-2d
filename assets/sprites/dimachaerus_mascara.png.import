@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdrql4xg7cn5x"
-path.s3tc="res://.godot/imported/dimachaerus_mascara.png-d3ac6f25102bc10d3fb033f6e9721b95.s3tc.ctex"
+path="res://.godot/imported/dimachaerus_mascara.png-d3ac6f25102bc10d3fb033f6e9721b95.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/dimachaerus_mascara.png"
-dest_files=["res://.godot/imported/dimachaerus_mascara.png-d3ac6f25102bc10d3fb033f6e9721b95.s3tc.ctex"]
+dest_files=["res://.godot/imported/dimachaerus_mascara.png-d3ac6f25102bc10d3fb033f6e9721b95.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bce3m4m4l37wg"
-path.s3tc="res://.godot/imported/provocator_arma1.png-7c3af4092e22513252971a12103c1dbb.s3tc.ctex"
+path="res://.godot/imported/provocator_arma1.png-7c3af4092e22513252971a12103c1dbb.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/sprites/provocator_arma1.png"
-dest_files=["res://.godot/imported/provocator_arma1.png-7c3af4092e22513252971a12103c1dbb.s3tc.ctex"]
+dest_files=["res://.godot/imported/provocator_arma1.png-7c3af4092e22513252971a12103c1dbb.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=4
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
