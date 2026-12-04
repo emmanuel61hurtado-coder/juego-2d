@@ -1,6 +1,5 @@
 .godot/
 *.translation
-export_presets.cfg
 builds/
 *.exe
 *.pck
@@ -8,3 +7,4 @@ builds/
 *.log
 __pycache__/
 Thumbs.db
+build/
