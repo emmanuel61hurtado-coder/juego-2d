@@ -1,6 +1,6 @@
 # Al subir una etiqueta v* (por ejemplo v1.0.0), GitHub exporta el juego para Windows
 # y publica Gladiadores.exe en la sección Releases del repositorio.
-name: Ejecutable de Windows
+name: Ejecutable de Windows y versión web
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
           sudo mv "Godot_v${GODOT}-stable_linux.x86_64" /usr/local/bin/godot
           wget -q "https://github.com/godotengine/godot/releases/download/${GODOT}-stable/Godot_v${GODOT}-stable_export_templates.tpz" -O plantillas.zip
           mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT}.stable"
-          unzip -q -j plantillas.zip "templates/windows_release_x86_64.exe" "templates/windows_debug_x86_64.exe" "templates/version.txt" \
+          unzip -q -j plantillas.zip "templates/windows_release_x86_64.exe" "templates/windows_debug_x86_64.exe" "templates/web_nothreads_*" "templates/version.txt" \
             -d "$HOME/.local/share/godot/export_templates/${GODOT}.stable"
           rm plantillas.zip
 
@@ -37,10 +37,20 @@ jobs:
           test -s build/windows/Gladiadores.exe
           ls -lh build/windows
 
+      - name: Exportar versión web
+        run: |
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web" build/web/index.html
+          test -s build/web/index.pck
+          (cd build/web && zip -q -r ../Gladiadores-web.zip .)
+          ls -lh build
+
       - name: Publicar en Releases
         uses: softprops/action-gh-release@v2
         with:
-          files: build/windows/Gladiadores.exe
+          files: |
+            build/windows/Gladiadores.exe
+            build/Gladiadores-web.zip
           name: "Gladiadores: El Último Campeón ${{ github.ref_name }}"
           body: |
             Descarga **Gladiadores.exe** y ábrelo con doble clic. No necesita instalación.
