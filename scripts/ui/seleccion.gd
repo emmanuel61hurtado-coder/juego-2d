@@ -74,7 +74,7 @@ func _ficha(rotulo: String, id: String, cambiar: Callable, mio: bool) -> VBoxCon
 	var flechas := HBoxContainer.new()
 	flechas.alignment = BoxContainer.ALIGNMENT_CENTER
 	for paso in [-1, 1]:
-		var f: Button = Estilo.boton("◀" if paso < 0 else "▶", func() -> void:
+		var f: Button = Estilo.boton("<" if paso < 0 else ">", func() -> void:
 			cambiar.call(paso)
 			_dibujar())
 		f.custom_minimum_size = Vector2(36, 20)
@@ -95,7 +95,7 @@ func _tienda(id: String) -> void:
 			tiene = "Nivel %d de %d" % [n, Datos.MEJORA_MAX]
 		else:
 			tiene = Datos.TIENDA[que][n - 1]["nombre"] if n > 0 else "Sin mejorar"
-		var sig: String = "" if p < 0 or que in EstadoJuego.ATRIBUTOS else "  →  " + Datos.TIENDA[que][n]["nombre"]
+		var sig: String = "" if p < 0 or que in EstadoJuego.ATRIBUTOS else "  >  " + Datos.TIENDA[que][n]["nombre"]
 		var fila := HBoxContainer.new()
 		fila.add_theme_constant_override("separation", 8)
 		var txt: Label = Estilo.etiqueta("%s:  %s%s" % [f[1], tiene, sig], 9)
