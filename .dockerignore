@@ -1,0 +1,6 @@
+.git/
+.godot/
+build/
+builds/
+__pycache__/
+*.log
