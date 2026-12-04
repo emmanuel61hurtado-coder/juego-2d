@@ -50,7 +50,7 @@ var _t_seguidos: float = 0.0
 var _en_suelo_antes: bool = true
 var _paso_antes: int = -1
 var _destello: float = 0.0
-var _texturas: Array[Texture2D] = []
+var _nivel_hoja: int = 0     # nivel de daño de la hoja cargada (solo una a la vez)
 var _capas: Array[Sprite2D] = []     # piezas de equipo dibujadas encima
 
 @onready var _sprite: Sprite2D = $Sprite2D
@@ -71,12 +71,10 @@ func preparar(nuevo_id: String, bonos: Dictionary = {}) -> void:
 
 
 func _ready() -> void:
-	for n in 3:
-		_texturas.append(load("res://assets/sprites/%s_%d.png" % [id, n]))
-	_sprite.texture = _texturas[0]
+	_sprite.texture = load(_ruta_hoja(0))
 	var hoja: Dictionary = Datos.hoja()
 	_sprite.hframes = int(hoja["columnas"])
-	_sprite.vframes = int(_texturas[0].get_height() / float(hoja["celda"][1]))
+	_sprite.vframes = int(_sprite.texture.get_height() / float(hoja["celda"][1]))
 	_sprite.scale = Vector2.ONE / float(hoja["escala"])
 	_sprite.material = Datos.material_equipo(id, datos["equipo"])
 	for ruta in Datos.capas_equipo(id, datos["equipo"]):
@@ -495,9 +493,16 @@ func _anim_terminada() -> bool:
 	return not _info[_anim]["bucle"] and _anim_t >= float(_info[_anim]["n"])
 
 
+func _ruta_hoja(n: int) -> String:
+	return "res://assets/sprites/%s_%d.png" % [id, n]
+
+
 func _actualizar_vista() -> void:
 	var r: float = vida / float(datos["vida"])
-	_sprite.texture = _texturas[0 if r > 0.66 else (1 if r > 0.33 else 2)]
+	var n: int = 0 if r > 0.66 else (1 if r > 0.33 else 2)
+	if n != _nivel_hoja:     # cambia de hoja solo al cruzar un umbral de daño
+		_nivel_hoja = n
+		_sprite.texture = load(_ruta_hoja(n))
 	var cols: int = _sprite.hframes
 	_sprite.frame_coords = Vector2i(_fotograma % cols, int(_info[_anim]["fila"]) + _fotograma / cols)
 	_sprite.flip_h = mirando < 0
