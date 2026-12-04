@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu6uad6ubi83n"
-path="res://.godot/imported/murmillo_arma2.png-f68ebe470a70b8f5c422ba4cc4add698.ctex"
+path.s3tc="res://.godot/imported/murmillo_arma2.png-f68ebe470a70b8f5c422ba4cc4add698.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/murmillo_arma2.png"
-dest_files=["res://.godot/imported/murmillo_arma2.png-f68ebe470a70b8f5c422ba4cc4add698.ctex"]
+dest_files=["res://.godot/imported/murmillo_arma2.png-f68ebe470a70b8f5c422ba4cc4add698.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

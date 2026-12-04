@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bms6wqhvniyot"
-path="res://.godot/imported/heroe_arma3.png-9dc9e78898c46b4e42d4556448f4d155.ctex"
+path.s3tc="res://.godot/imported/heroe_arma3.png-9dc9e78898c46b4e42d4556448f4d155.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/heroe_arma3.png"
-dest_files=["res://.godot/imported/heroe_arma3.png-9dc9e78898c46b4e42d4556448f4d155.ctex"]
+dest_files=["res://.godot/imported/heroe_arma3.png-9dc9e78898c46b4e42d4556448f4d155.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
