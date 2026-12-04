@@ -40,3 +40,11 @@ Nada de sintaxis de Godot 3; `snake_case`; textos en español; señales, no ruta
 - La tipografía usa fuentes del sistema; antes de exportar hay que incluir una con licencia libre.
 - Al cerrar, Godot avisa de recursos en uso en las pruebas (salida brusca con audio sonando).
 - Incluir el aviso MIT de Godot en los créditos.
+
+## Publicar en Coolify (versión web)
+1. En Coolify: **+ New Resource → Public Repository** (o tu cuenta de GitHub) → `https://github.com/emmanuel61hurtado-coder/juego-2d`, rama `main`.
+2. **Build Pack: Dockerfile** (usa el `Dockerfile` de la raíz). **Ports Exposes: 80**.
+3. Asigna tu dominio y pulsa **Deploy**. La primera vez tarda varios minutos: el servidor descarga Godot y las plantillas web (~1,1 GB) e importa las texturas.
+- El juego corre sin hilos, así que no hacen falta cabeceras especiales (COOP/COEP).
+- El guardado queda en el navegador de cada jugador.
+- Requisitos del servidor: unos 3 GB libres para construir.
