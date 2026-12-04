@@ -6,8 +6,8 @@ const RIVAL: PackedScene = preload("res://scenes/rival.tscn")
 
 ## [tecla, texto, prueba]
 const PASOS: Array = [
-	["← →", "Muévete por la arena", "mover"],
-	["↑", "Salta", "saltar"],
+	["FLECHAS", "Muévete por la arena con las flechas izquierda y derecha", "mover"],
+	["FLECHA ARRIBA", "Salta", "saltar"],
 	["V  V  V", "Golpe rápido: púlsalo tres veces seguidas para el combo", "combo"],
 	["C", "Golpe fuerte: lento, pero rompe guardias", "fuerte"],
 	["X", "Mantén X para bloquear el ataque de tu compañero", "bloqueo"],
